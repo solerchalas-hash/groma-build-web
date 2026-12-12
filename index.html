@@ -1,0 +1,3383 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Groma Build · Control de obra para constructoras y desarrolladores</title>
+  <meta name="description" content="Plataforma de gestión de obra en República Dominicana: avance por partida, cronograma, pedidos, subcontratistas, planos y costos por obra, con asistencia con GPS para quien trabaja por jornal.">
+  <link rel="canonical" href="https://www.gromabuild.com/">
+  <meta name="theme-color" content="#163A6A">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="apple-touch-icon" href="img/icono-192.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Groma Build">
+  <meta property="og:locale" content="es_DO">
+  <meta property="og:title" content="Groma Build · Tu obra, a escuadra.">
+  <meta property="og:description" content="Plataforma de gestión de obra en República Dominicana: avance por partida, cronograma, pedidos, subcontratistas, planos y costos por obra, con asistencia con GPS para quien trabaja por jornal.">
+  <meta property="og:url" content="https://www.gromabuild.com/">
+  <meta property="og:image" content="https://www.gromabuild.com/img/compartir.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="fuentes/inter-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fuentes/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+  <style>    @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url('fuentes/inter-400.woff2') format('woff2'); }
+    @font-face { font-family: 'Inter'; font-style: normal; font-weight: 500; font-display: swap; src: url('fuentes/inter-500.woff2') format('woff2'); }
+    @font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; font-display: swap; src: url('fuentes/inter-600.woff2') format('woff2'); }
+    @font-face { font-family: 'Inter'; font-style: normal; font-weight: 700; font-display: swap; src: url('fuentes/inter-700.woff2') format('woff2'); }
+    @font-face { font-family: 'Inter'; font-style: normal; font-weight: 800; font-display: swap; src: url('fuentes/inter-800.woff2') format('woff2'); }
+    @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('fuentes/jetbrains-mono-400.woff2') format('woff2'); }
+    @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url('fuentes/jetbrains-mono-500.woff2') format('woff2'); }
+    @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 600; font-display: swap; src: url('fuentes/jetbrains-mono-600.woff2') format('woff2'); }
+    @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 700; font-display: swap; src: url('fuentes/jetbrains-mono-700.woff2') format('woff2'); }
+
+    /* ==========================================================================
+       1. VARIABLES DE DISEÑO E IDENTIDAD VISUAL (GROMA BUILD)
+       ========================================================================== */
+    :root {
+      color-scheme: light;
+      --bg-concrete: #EEF2F6;
+      --bg-concrete-alt: #E2E8F0;
+      --bg-card: #F8FAFC;
+      --ink: #0F1F33;
+      --ink-muted: #46546A;
+      --ink-subtle: #66748A;
+      --border-line: rgba(15, 31, 51, 0.14);
+      --border-strong: rgba(15, 31, 51, 0.28);
+
+      --terracotta: #1F4E8C;
+      --terracotta-dark: #163A6A;
+      --terracotta-light: #5FD0C0;
+      --terracotta-tint: rgba(31, 78, 140, 0.10);
+
+      --green-ok: #2F6B3F;
+      --green-tint: rgba(47, 107, 63, 0.12);
+      --teal: #2E9E8F;
+      --teal-dark: #23847A;
+
+      --blueprint-bg: #0D2235;
+      --blueprint-grid: rgba(130, 195, 245, 0.12);
+      --blueprint-line: #BCE0FD;
+      --blueprint-accent: #56B4F9;
+
+      --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --nav-height: 72px;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+
+      --shadow-card: 0 18px 40px -14px rgba(15, 31, 51, 0.14), 0 2px 6px rgba(15, 31, 51, 0.06);
+      --shadow-phone: 0 32px 64px -16px rgba(15, 31, 51, 0.32), 0 0 0 1px rgba(15, 31, 51, 0.1);
+    }
+
+    /* ==========================================================================
+       2. RESET Y BASE ACCESIBLE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-concrete);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg-concrete);
+      color: var(--ink);
+      overflow-x: hidden;
+      position: relative;
+      /* Textura sutil de encofrado / concreto arquitectónico */
+      background-image:
+        radial-gradient(rgba(15, 31, 51, 0.035) 1px, transparent 0),
+        linear-gradient(to right, rgba(15, 31, 51, 0.025) 1px, transparent 1px);
+      background-size: 24px 24px, 120px 120px;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--terracotta);
+      outline-offset: 3px;
+    }
+
+    img, svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* ==========================================================================
+       3. UTILIDADES DE DISEÑO Y ESTRUCTURA DE NIVELES
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding-left: clamp(20px, 5vw, 64px);
+      padding-right: clamp(20px, 5vw, 64px);
+    }
+
+    .level-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding: 6px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background: rgba(248, 250, 252, 0.7);
+      margin-bottom: 20px;
+      transition: border-color 0.35s ease, color 0.35s ease, background-color 0.35s ease;
+    }
+
+    .level-tag .datum-symbol {
+      color: var(--terracotta);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .level-tag.is-lit {
+      border-color: var(--terracotta);
+      color: var(--terracotta-dark);
+      background: rgba(31, 78, 140, 0.09);
+    }
+
+    .section-dark .level-tag {
+      color: rgba(238, 242, 246, 0.78);
+      border-color: rgba(238, 242, 246, 0.24);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .section-dark .level-tag.is-lit {
+      border-color: var(--terracotta-light);
+      color: var(--terracotta-light);
+      background: rgba(31, 78, 140, 0.24);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(2.1rem, 4.4vw, 3.4rem);
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      max-width: 18ch;
+      margin-bottom: 18px;
+    }
+
+    .section-lead {
+      font-size: clamp(1.02rem, 1.4vw, 1.15rem);
+      color: var(--ink-muted);
+      max-width: 58ch;
+      margin-bottom: 44px;
+    }
+
+    .sample-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 3px;
+      background: rgba(15, 31, 51, 0.07);
+      color: var(--ink-muted);
+    }
+
+    .sample-badge-dark {
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(238, 242, 246, 0.75);
+    }
+
+    /* Botones con micro-interacción */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 14px 24px;
+      border-radius: var(--radius-sm);
+      transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn svg.icon-arrow {
+      width: 18px;
+      height: 18px;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn:hover svg.icon-arrow {
+      transform: translateX(4px);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-terracotta {
+      background-color: var(--terracotta);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px -6px rgba(31, 78, 140, 0.55);
+    }
+
+    .btn-terracotta:hover {
+      background-color: var(--terracotta-dark);
+      box-shadow: 0 12px 24px -6px rgba(22, 58, 106, 0.65);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+    }
+
+    .btn-outline:hover {
+      background-color: rgba(15, 31, 51, 0.06);
+    }
+
+    .btn-dark {
+      background-color: var(--ink);
+      color: var(--bg-concrete);
+      padding: 10px 18px;
+      font-size: 0.88rem;
+    }
+
+    .btn-dark:hover {
+      background-color: #1C2A40;
+    }
+
+    /* ==========================================================================
+       4. HILO DE PLOMADA LATERAL (SCROLL LINE) Y MEDIDOR DE NIVEL FIJO (MIRA)
+       ========================================================================== */
+    .plumb-scroll-rail {
+      position: fixed;
+      top: var(--nav-height);
+      bottom: 24px;
+      left: 18px;
+      width: 28px;
+      pointer-events: none;
+      z-index: 35;
+      display: none;
+    }
+
+    @media (min-width: 1100px) {
+      .plumb-scroll-rail {
+        display: block;
+      }
+    }
+
+    /* Guía tenue del cordel completo */
+    .plumb-rail-track {
+      position: absolute;
+      left: 13px;
+      top: 0;
+      bottom: 18px;
+      width: 1px;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(15, 31, 51, 0.16) 0px,
+        rgba(15, 31, 51, 0.16) 4px,
+        transparent 4px,
+        transparent 8px
+      );
+    }
+
+    /* Hilo tenso activo que baja con el scroll */
+    .plumb-rail-cord {
+      position: absolute;
+      left: 13px;
+      top: 0;
+      height: 0px;
+      width: 1.5px;
+      background-color: var(--terracotta);
+      will-change: height;
+    }
+
+    /* Pesa que acompaña el scroll */
+    .plumb-rail-bob {
+      position: absolute;
+      left: 4px;
+      top: 0px;
+      width: 20px;
+      height: 30px;
+      transform: translateY(0px);
+      will-change: transform;
+      transition: filter 0.2s ease;
+    }
+
+    .plumb-rail-bob.is-snapped {
+      filter: drop-shadow(0 0 6px rgba(31, 78, 140, 0.65));
+    }
+
+    .plumb-rail-bob.is-grounded {
+      animation: bobTouchdown 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes bobTouchdown {
+      0% { transform: translateY(var(--bob-y, 0px)) scaleY(1); }
+      35% { transform: translateY(calc(var(--bob-y, 0px) + 4px)) scaleY(0.92); }
+      70% { transform: translateY(calc(var(--bob-y, 0px) - 2px)) scaleY(1.03); }
+      100% { transform: translateY(var(--bob-y, 0px)) scaleY(1); }
+    }
+
+    /* Placa base en la azotea donde la plomada toca suelo */
+    .plumb-ground-plate {
+      position: absolute;
+      left: 3px;
+      bottom: 14px;
+      width: 22px;
+      height: 4px;
+      background: var(--ink);
+      border-radius: 1px;
+      opacity: 0.45;
+      transition: background-color 0.3s ease, opacity 0.3s ease;
+    }
+
+    .plumb-ground-plate.is-active {
+      background: var(--terracotta);
+      opacity: 1;
+    }
+
+    /* Medidor de nivel fijo derecho (Ascensor de obra / Mira topográfica) */
+    .level-elevator {
+      position: fixed;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 40;
+      background: rgba(248, 250, 252, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 10px 8px;
+      box-shadow: 0 10px 28px rgba(15, 31, 51, 0.12);
+      display: none;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    @media (min-width: 1180px) {
+      .level-elevator {
+        display: flex;
+      }
+    }
+
+    .elevator-readout {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--terracotta);
+      padding: 3px 6px;
+      background: var(--terracotta-tint);
+      border-radius: 4px;
+      border: 1px solid rgba(31, 78, 140, 0.25);
+      margin-bottom: 4px;
+      min-width: 68px;
+      text-align: center;
+    }
+
+    .elevator-stops {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .elevator-stop {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-subtle);
+      padding: 4px 6px;
+      border-radius: 4px;
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .elevator-stop:hover {
+      color: var(--ink);
+      background: rgba(15, 31, 51, 0.06);
+    }
+
+    .elevator-stop .stop-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 1px;
+      transform: rotate(45deg);
+      border: 1.5px solid currentColor;
+      transition: background-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .elevator-stop.is-current {
+      color: var(--terracotta-dark);
+      font-weight: 700;
+      background: rgba(31, 78, 140, 0.08);
+    }
+
+    .elevator-stop.is-current .stop-dot {
+      background-color: var(--terracotta);
+      border-color: var(--terracotta);
+      transform: rotate(45deg) scale(1.25);
+    }
+
+    /* ==========================================================================
+       5. BARRA SUPERIOR FIJA Y TRANSLÚCIDA
+       ========================================================================== */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      z-index: 60;
+      background: rgba(238, 242, 246, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-line);
+    }
+
+    .nav-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.42rem;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .brand-logo svg {
+      width: auto;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 28px;
+    }
+
+    @media (min-width: 860px) {
+      .nav-links {
+        display: flex;
+      }
+    }
+
+    .nav-links a {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      position: relative;
+      padding: 6px 0;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.is-active {
+      color: var(--ink);
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--terracotta);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.25s ease;
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.is-active::after {
+      transform: scaleX(1);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .burger-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+    }
+
+    @media (min-width: 860px) {
+      .burger-btn {
+        display: none;
+      }
+    }
+
+    /* Cajón móvil */
+    .mobile-drawer {
+      position: fixed;
+      top: var(--nav-height);
+      left: 0;
+      right: 0;
+      background: var(--bg-concrete);
+      border-bottom: 1px solid var(--border-strong);
+      padding: 20px 24px 28px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 55;
+      box-shadow: 0 20px 40px rgba(15, 31, 51, 0.16);
+    }
+
+    .mobile-drawer.is-open {
+      display: flex;
+    }
+
+    .mobile-drawer a {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.2rem;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mobile-drawer a span.mono-cota {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--terracotta);
+    }
+
+    /* ==========================================================================
+       6. PORTADA (▽ N+0.00) + PLOMADA FÍSICA + MOCKUP DE CELULAR
+       ========================================================================== */
+    .hero-section {
+      padding-top: calc(var(--nav-height) + clamp(32px, 5vw, 68px));
+      padding-bottom: clamp(56px, 7vw, 96px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 48px;
+      align-items: center;
+    }
+
+    @media (min-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1.08fr 0.92fr;
+        gap: 40px;
+      }
+    }
+
+    .hero-copy {
+      position: relative;
+      min-width: 0;
+    }
+    .hero-grid > * { min-width: 0; }
+
+    /* Contenedor de la plomada física junto al titular */
+    .hero-title-wrap {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: clamp(14px, 2.5vw, 26px);
+      margin-bottom: 22px;
+    }
+
+    .hero-pendulum-rig {
+      flex-shrink: 0;
+      width: 62px;
+      height: 146px;
+      position: relative;
+      margin-top: -12px;
+      user-select: none;
+      cursor: grab;
+    }
+
+    @media (min-width: 640px) {
+      .hero-pendulum-rig {
+        width: 88px;
+        height: 208px;
+      }
+    }
+
+    .hero-pendulum-rig:active {
+      cursor: grabbing;
+    }
+
+    /* Soporte metálico superior (nuez de plomada) */
+    .pendulum-anchor {
+      width: 28px;
+      height: 8px;
+      background: var(--ink);
+      margin: 0 auto;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .pendulum-anchor::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -4px;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--terracotta);
+    }
+
+    /* Eje que rota con física de péndulo */
+    .pendulum-arm {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      width: 2px;
+      height: 136px;
+      margin-left: -1px;
+      transform-origin: top center;
+      will-change: transform;
+    }
+
+    @media (min-width: 640px) {
+      .pendulum-arm {
+        height: 164px;
+      }
+    }
+
+    .pendulum-string {
+      width: 1.5px;
+      height: 100%;
+      margin: 0 auto;
+      background: linear-gradient(to bottom, var(--ink), var(--terracotta));
+    }
+
+    .pendulum-bob-svg {
+      position: absolute;
+      top: calc(100% - 3px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 42px;
+      height: 56px;
+      max-width: none;
+      overflow: visible;
+      filter: drop-shadow(0 12px 12px rgba(15, 31, 51, 0.28));
+    }
+    @media (min-width: 640px) {
+      .pendulum-bob-svg { width: 48px; height: 64px; }
+    }
+
+    /* Línea guía vertical punteada detrás de la plomada para verificar "a plomo" */
+    .plumb-reference-axis {
+      position: absolute;
+      top: 12px;
+      bottom: 0;
+      left: 50%;
+      width: 1px;
+      border-left: 1px dashed rgba(31, 78, 140, 0.35);
+      pointer-events: none;
+    }
+
+    .hero-headline {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(3rem, 6.6vw, 5.1rem);
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+    }
+
+    .hero-headline .accent-dot {
+      color: var(--teal);
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.06rem, 1.45vw, 1.22rem);
+      color: var(--ink-muted);
+      max-width: 52ch;
+      margin-bottom: 30px;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .hero-proof {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      padding-top: 14px;
+      border-top: 1px solid var(--border-line);
+    }
+
+    .hero-proof-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--green-ok);
+      box-shadow: 0 0 0 4px var(--green-tint);
+      flex-shrink: 0;
+    }
+
+    /* Escenario del celular y tarjetas flotantes */
+    .hero-stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 0 36px;
+    }
+
+    /* Marco del celular: borde metálico, bisel negro, pantalla 19.5:9 */
+    .phone-chassis {
+      width: 100%;
+      max-width: 300px;
+      aspect-ratio: 300 / 618;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      border-radius: 54px;
+      background: linear-gradient(150deg, #8291A3 0%, #33425A 16%, #65748B 38%, #182436 60%, #718096 84%, #33425A 100%);
+      box-shadow:
+        0 60px 90px -36px rgba(15, 31, 51, 0.6),
+        0 26px 40px -24px rgba(15, 31, 51, 0.45),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Botones laterales: acción y volumen a la izquierda, encendido a la derecha */
+    .phone-chassis::before {
+      content: "";
+      position: absolute;
+      left: -3px;
+      top: 118px;
+      width: 4px;
+      height: 26px;
+      border-radius: 3px 0 0 3px;
+      background: linear-gradient(90deg, #53627A, #8291A3);
+      box-shadow: 0 48px 0 0 #617087, 0 106px 0 0 #617087;
+    }
+
+    .phone-chassis::after {
+      content: "";
+      position: absolute;
+      right: -3px;
+      top: 170px;
+      width: 4px;
+      height: 86px;
+      border-radius: 0 3px 3px 0;
+      background: linear-gradient(90deg, #8291A3, #53627A);
+    }
+
+    .phone-screen {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: #FBFCFE;
+      border-radius: 42px;
+      padding: 0 14px 7px;
+      position: relative;
+      overflow: hidden;
+      color: var(--ink);
+      box-shadow: 0 0 0 9px #07101C;
+    }
+
+    /* Barra de estado del sistema */
+    .phone-status {
+      height: 46px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 12px 0 16px;
+      font-family: -apple-system, "SF Pro Text", var(--font-body);
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .ps-icons { display: flex; align-items: center; gap: 5px; }
+
+    /* Isla dinámica */
+    .phone-island {
+      position: absolute;
+      top: 11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90px;
+      height: 26px;
+      background: #07101C;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 9px;
+      z-index: 3;
+    }
+
+    .phone-lens {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #4A6A8C, #121C28 60%);
+      box-shadow: 0 0 0 1.5px #132033;
+    }
+
+    /* Barra de pestañas de la app */
+    .app-tabbar {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin: 10px -14px 0;
+      padding: 8px 8px 0;
+      border-top: 1px solid var(--border-line);
+      background: #FFFFFF;
+    }
+    .app-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: var(--ink-subtle);
+    }
+    .app-tab svg { width: 19px; height: 19px; }
+    .app-tab.is-on { color: var(--terracotta); }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-line);
+    }
+
+    .app-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--terracotta);
+      text-transform: uppercase;
+    }
+
+    .app-project-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.05rem;
+      line-height: 1.15;
+    }
+
+    .app-attendance-box {
+      background: var(--bg-concrete);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .app-attendance-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .app-attendance-count {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+
+    .app-attendance-pct {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--green-ok);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(15, 31, 51, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--green-ok);
+      border-radius: 999px;
+      width: var(--target-width, 75%);
+      transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .worker-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent);
+      mask-image: linear-gradient(to bottom, #000 82%, transparent);
+    }
+
+    .worker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid rgba(15, 31, 51, 0.08);
+      font-size: 0.8rem;
+    }
+
+    .worker-info strong {
+      display: block;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .worker-info span {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    .worker-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-present {
+      color: var(--green-ok);
+    }
+
+    .status-half {
+      color: var(--terracotta-dark);
+      background: var(--terracotta-tint);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .status-pending {
+      color: var(--ink-subtle);
+      background: rgba(15, 31, 51, 0.06);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .check-badge {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--green-ok);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transform: scale(1);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .check-badge.is-pop {
+      animation: checkPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes checkPop {
+      0% { transform: scale(0.3); opacity: 0.3; }
+      70% { transform: scale(1.22); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .app-close-day-btn {
+      width: 100%;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 11px;
+      border-radius: 10px;
+      text-align: center;
+      transition: background-color 0.2s ease;
+    }
+
+    .app-close-day-btn:hover {
+      background: var(--terracotta);
+    }
+
+    .phone-home-bar {
+      width: 112px;
+      height: 5px;
+      background: #0F1F33;
+      border-radius: 999px;
+      margin: 8px auto 0;
+      flex-shrink: 0;
+    }
+
+    /* Tarjetas flotantes de portada */
+    .floating-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-card);
+      z-index: 4;
+      max-width: 245px;
+    }
+
+    .floating-cards-mobile-wrap {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 579px) {
+      .hero-stage { flex-direction: column; align-items: center; }
+      .floating-cards-mobile-wrap { width: 100%; max-width: 342px; }
+      .floating-card { max-width: none; }
+    }
+
+    @media (min-width: 580px) {
+      .floating-cards-mobile-wrap {
+        display: block;
+        margin-top: 0;
+      }
+
+      .floating-card {
+        position: absolute;
+      }
+
+      .floating-card { max-width: 220px; }
+      .floating-card-1 {
+        top: 96px;
+        left: max(0px, calc(50% - 344px));
+        animation: floatSwayA 5.5s ease-in-out infinite;
+      }
+
+      .floating-card-2 {
+        bottom: 96px;
+        right: max(0px, calc(50% - 344px));
+        animation: floatSwayB 6.2s ease-in-out infinite;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .floating-card-1 { left: max(-60px, calc(50% - 344px)); }
+      .floating-card-2 { right: max(-40px, calc(50% - 344px)); }
+    }
+    @media (min-width: 1200px) {
+      .floating-card-1 { left: max(-110px, calc(50% - 344px)); }
+      .floating-card-2 { right: max(-90px, calc(50% - 344px)); }
+    }
+
+    @keyframes floatSwayA {
+      0%, 100% { transform: translateY(0px) rotate(-0.6deg); }
+      50% { transform: translateY(-7px) rotate(0.5deg); }
+    }
+
+    @keyframes floatSwayB {
+      0%, 100% { transform: translateY(0px) rotate(0.5deg); }
+      50% { transform: translateY(-8px) rotate(-0.6deg); }
+    }
+
+    .fc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--terracotta);
+      margin-bottom: 4px;
+    }
+
+    .fc-title {
+      font-weight: 700;
+      font-size: 0.84rem;
+      line-height: 1.3;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .fc-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+
+    .fc-pill-green {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--green-ok);
+      background: var(--green-tint);
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    /* ==========================================================================
+       7. CINTA EN MOVIMIENTO (BANDA OSCURA)
+       ========================================================================== */
+    .ticker-band {
+      background-color: var(--ink);
+      color: var(--bg-concrete);
+      padding: 18px 0;
+      overflow: hidden;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      z-index: 10;
+    }
+
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 32s linear infinite;
+    }
+
+    .ticker-band:hover .ticker-track {
+      animation-play-state: paused;
+    }
+
+    .ticker-group {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding-right: 28px;
+    }
+
+    .ticker-item {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      color: var(--bg-concrete);
+    }
+
+    .ticker-sep {
+      color: var(--terracotta-light);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ==========================================================================
+       8. UN DÍA EN OBRA (▽ N+3.00) — LÍNEA DE TIEMPO ANIMADA
+       ========================================================================== */
+    .section-block {
+      padding: clamp(68px, 9vw, 118px) 0;
+      position: relative;
+      border-bottom: 1px solid var(--border-line);
+    }
+
+    .timeline-wrapper {
+      position: relative;
+      margin-top: 24px;
+    }
+
+    /* Pista base horizontal en escritorio, vertical en móvil */
+    .timeline-rail {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      padding-left: 28px;
+    }
+
+    .timeline-rail::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background: var(--border-strong);
+    }
+
+    /* Punto de luz móvil en móvil (vertical) */
+    .timeline-light-dot {
+      position: absolute;
+      left: 2px;
+      top: 10px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--terracotta);
+      box-shadow: 0 0 0 5px rgba(31, 78, 140, 0.25), 0 0 14px var(--terracotta);
+      z-index: 3;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    @media (min-width: 960px) {
+      .timeline-rail {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 18px;
+        padding-left: 0;
+        padding-top: 34px;
+      }
+
+      .timeline-rail::before {
+        left: 0;
+        right: 0;
+        top: 11px;
+        bottom: auto;
+        width: 100%;
+        height: 2px;
+      }
+
+      .timeline-light-dot {
+        left: 0;
+        top: 6px;
+      }
+    }
+
+    .timeline-step {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-radius: var(--radius-md);
+      padding: 20px 18px;
+      transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .timeline-step.is-reached {
+      border-color: rgba(31, 78, 140, 0.45);
+      box-shadow: 0 12px 26px -14px rgba(31, 78, 140, 0.28);
+    }
+
+    /* Nodo en la línea */
+    .timeline-node {
+      position: absolute;
+      left: -26px;
+      top: 22px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--bg-concrete);
+      border: 2.5px solid var(--ink-subtle);
+      transition: border-color 0.3s ease, background-color 0.3s ease;
+    }
+
+    @media (min-width: 960px) {
+      .timeline-node {
+        left: 18px;
+        top: -29px;
+      }
+    }
+
+    .timeline-step.is-reached .timeline-node {
+      border-color: var(--terracotta);
+      background: var(--terracotta);
+    }
+
+    .timeline-hour {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--terracotta);
+      background: var(--terracotta-tint);
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+
+    .timeline-step h3 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.12rem;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .timeline-step p {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      line-height: 1.48;
+    }
+
+
+    /* ==========================================================================
+       ESQUEMA SATÉLITE · CÓMO FUNCIONA (▽ N+3.00)
+       ========================================================================== */
+    .sat-grid { display: grid; grid-template-columns: 1fr; gap: 40px; align-items: center; }
+    @media (min-width: 960px) { .sat-grid { grid-template-columns: 0.85fr 1.15fr; gap: 56px; } }
+    .sat-legend { display: flex; flex-direction: column; gap: 12px; margin-top: -16px; }
+    .sat-legend span { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 0.95rem; }
+    .sat-legend i { width: 24px; height: 16px; border-radius: 5px; flex-shrink: 0; }
+    .sat { position: relative; width: 100%; max-width: 640px; aspect-ratio: 1 / 1; margin: 0 auto; }
+    .sat-orbita { position: absolute; inset: 13%; border-radius: 50%; border: 1.5px dashed rgba(15, 31, 51, 0.22); animation: satGira 70s linear infinite; }
+    .sat-anillo { position: absolute; inset: 30%; border-radius: 50%; border: 1px solid var(--border-line); }
+    .sat svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .sat-flujo { stroke-width: 0.55; stroke-dasharray: 1.2 2.2; stroke-linecap: round; animation: satFluye 1.4s linear infinite; }
+    .sat-centro { position: absolute; left: 50%; top: 50%; width: 32%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%); }
+    .sat-onda { position: absolute; inset: 0; border-radius: 50%; background: var(--terracotta); animation: satPulso 2.8s ease-out infinite; }
+    .sat-nucleo { position: absolute; inset: 0; border-radius: 50%; background: var(--ink); color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 10%; box-shadow: 0 0 0 6px var(--bg-concrete), 0 0 0 7.5px var(--ink); }
+    .sat-nucleo strong { font-family: var(--font-display); font-weight: 800; font-size: clamp(0.8rem, 1.7vw, 1.2rem); line-height: 1.1; }
+    .sat-nucleo span { font-family: var(--font-mono); font-size: clamp(0.58rem, 1vw, 0.7rem); color: rgba(238, 242, 246, 0.7); }
+    .sat-lista { list-style: none; }
+    .sat-nodo { position: absolute; transform: translate(-50%, -50%); width: 25%; border-radius: 12px; padding: 9px 10px; text-align: center; display: flex; flex-direction: column; gap: 1px; box-shadow: var(--shadow-card); animation: satLuz 7.2s ease-in-out infinite; }
+    .sat-nodo strong { font-size: clamp(0.7rem, 1.45vw, 0.94rem); line-height: 1.2; }
+    .sat-nodo span { font-size: clamp(0.64rem, 1.15vw, 0.78rem); line-height: 1.25; }
+    .sat-in { background: #FFFFFF; color: var(--ink); border: 1.5px solid var(--terracotta); }
+    .sat-in span { color: var(--terracotta-dark); }
+    .sat-out { background: var(--ink); color: #FFFFFF; border: 1.5px solid var(--ink); }
+    .sat-out span { color: var(--terracotta-light); }
+    @media (max-width: 520px) { .sat-nodo span, .sat-nucleo span { display: none; } .sat-nodo { padding: 7px 6px; } }
+    @keyframes satFluye { to { stroke-dashoffset: -6.8; } }
+    @keyframes satGira { to { transform: rotate(360deg); } }
+    @keyframes satPulso { 0% { transform: scale(1); opacity: .35; } 100% { transform: scale(1.45); opacity: 0; } }
+    @keyframes satLuz {
+      0%, 14%, 100% { transform: translate(-50%, -50%) scale(1); }
+      5% { transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 0 0 4px rgba(31, 78, 140, 0.28), var(--shadow-card); }
+    }
+
+    /* ==========================================================================
+       9. PARA QUIÉN (▽ N+6.00) — PESTAÑAS INTERACTIVAS DE ROLES
+       ========================================================================== */
+    .roles-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border-strong);
+      padding-bottom: 14px;
+    }
+
+    .role-tab-btn {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      color: var(--ink-muted);
+      border: 1px solid transparent;
+      transition: all 0.22s ease;
+    }
+
+    .role-tab-btn:hover {
+      color: var(--ink);
+      background: rgba(15, 31, 51, 0.05);
+    }
+
+    .role-tab-btn[aria-selected="true"] {
+      background: var(--ink);
+      color: var(--bg-concrete);
+      box-shadow: 0 6px 16px -6px rgba(15, 31, 51, 0.4);
+    }
+
+    .role-panel {
+      display: none;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: center;
+      animation: panelFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .role-panel.is-active {
+      display: grid;
+    }
+
+    @media (min-width: 880px) {
+      .role-panel {
+        grid-template-columns: 0.95fr 1.05fr;
+        gap: 44px;
+      }
+    }
+
+    @keyframes panelFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .role-copy h3 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+
+    .role-copy p {
+      color: var(--ink-muted);
+      font-size: 1.02rem;
+      margin-bottom: 20px;
+    }
+
+    .role-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .role-bullets li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.94rem;
+      font-weight: 500;
+    }
+
+    .role-bullets li svg {
+      width: 18px;
+      height: 18px;
+      color: var(--terracotta);
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+
+    /* Mini pantalla de ejemplo para cada rol */
+    .mini-screen {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .mini-screen-bar {
+      background: var(--ink);
+      color: var(--bg-concrete);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+
+    .mini-screen-dots {
+      display: inline-flex;
+      gap: 5px;
+    }
+
+    .mini-screen-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(238, 242, 246, 0.25);
+    }
+
+    .mini-screen-body {
+      padding: 20px;
+    }
+
+    .ms-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-line);
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .ms-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .ms-label {
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: block;
+    }
+
+    .ms-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .ms-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .tag-green {
+      background: var(--green-tint);
+      color: var(--green-ok);
+    }
+
+    .tag-terra {
+      background: var(--terracotta-tint);
+      color: var(--terracotta-dark);
+    }
+
+    .tag-neutral {
+      background: rgba(15, 31, 51, 0.08);
+      color: var(--ink);
+    }
+
+    /* ==========================================================================
+       10. PLANOS (▽ N+9.00, BANDA OSCURA + BLUEPRINT INTERACTIVO)
+       ========================================================================== */
+    .section-dark {
+      background-color: var(--ink);
+      color: var(--bg-concrete);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .section-dark .section-lead {
+      color: rgba(238, 242, 246, 0.74);
+    }
+
+    .blueprint-frame {
+      background-color: var(--blueprint-bg);
+      border: 1.5px solid rgba(188, 224, 253, 0.28);
+      border-radius: var(--radius-md);
+      padding: clamp(14px, 2.5vw, 24px);
+      position: relative;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.45);
+      background-image:
+        linear-gradient(to right, var(--blueprint-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--blueprint-grid) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .blueprint-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(188, 224, 253, 0.22);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+
+    .bp-stamp-vigente {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(47, 107, 63, 0.35);
+      border: 1px solid #5CC478;
+      color: #A7F3BC;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .blueprint-canvas-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .blueprint-svg {
+      width: 100%;
+      height: auto;
+      max-height: 430px;
+    }
+
+    /* Líneas dibujables del plano */
+    .bp-draw {
+      stroke-dasharray: 900;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .blueprint-frame.is-ready-to-draw:not(.is-drawn) .bp-draw {
+      stroke-dashoffset: 900;
+    }
+
+    .blueprint-frame.is-drawn .bp-draw {
+      stroke-dashoffset: 0;
+    }
+
+    /* Marcador numerado interactivo en el plano */
+    .bp-pin-btn {
+      position: absolute;
+      top: 34%;
+      right: 24%;
+      transform: translate(50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--terracotta);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 0 rgba(31, 78, 140, 0.7);
+      animation: pinPulse 2.2s infinite;
+      z-index: 5;
+    }
+
+    @keyframes pinPulse {
+      0% { box-shadow: 0 0 0 0 rgba(31, 78, 140, 0.75); }
+      70% { box-shadow: 0 0 0 12px rgba(31, 78, 140, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(31, 78, 140, 0); }
+    }
+
+    /* Nota de incidencia de calidad desplegada */
+    .bp-issue-popover {
+      margin-top: 16px;
+      background: #0F1F33;
+      border: 1.5px solid var(--terracotta-light);
+      border-radius: 10px;
+      padding: 14px 16px;
+      color: var(--bg-concrete);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    @media (min-width: 768px) {
+      .bp-issue-popover {
+        position: absolute;
+        bottom: 18px;
+        right: 18px;
+        margin-top: 0;
+        max-width: 410px;
+        box-shadow: 0 18px 38px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    .bp-issue-popover.is-collapsed {
+      display: none;
+    }
+
+    .bp-issue-badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--terracotta-light);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .bp-issue-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    /* ==========================================================================
+       11. COTIZACIÓN (▽ N+12.00 · AZOTEA)
+       ========================================================================== */
+    .quote-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    @media (min-width: 920px) {
+      .quote-grid {
+        grid-template-columns: 1fr 1.05fr;
+        gap: 52px;
+      }
+    }
+
+    .included-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .included-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-line);
+    }
+
+    .included-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: var(--terracotta-tint);
+      color: var(--terracotta);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .included-list strong {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.04rem;
+    }
+
+    .included-list span {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .direct-contact-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+    }
+
+    .direct-contact-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .direct-contact-row span.label {
+      color: var(--ink-muted);
+    }
+
+    .direct-contact-row a {
+      font-weight: 700;
+      color: var(--terracotta-dark);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Formulario oscuro de demo */
+    .dark-form-card {
+      background: var(--ink);
+      color: var(--bg-concrete);
+      border-radius: var(--radius-lg);
+      padding: clamp(24px, 4vw, 38px);
+      box-shadow: 0 28px 60px -16px rgba(15, 31, 51, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .dark-form-card h3 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.75rem;
+      line-height: 1.12;
+      margin-bottom: 8px;
+    }
+
+    .dark-form-card p.form-sub {
+      font-size: 0.92rem;
+      color: rgba(238, 242, 246, 0.72);
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: rgba(238, 242, 246, 0.82);
+      margin-bottom: 7px;
+    }
+
+    .form-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(238, 242, 246, 0.22);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      color: #FFFFFF;
+      font-size: 0.96rem;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .form-input::placeholder {
+      color: rgba(238, 242, 246, 0.4);
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--terracotta-light);
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    /* Selector visual de obras a la vez */
+    .works-radio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .work-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .work-option span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 11px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(238, 242, 246, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .work-option input:checked + span {
+      background: var(--terracotta);
+      border-color: var(--terracotta-light);
+      color: #FFFFFF;
+    }
+
+    .work-option input:focus-visible + span {
+      outline: 2px solid var(--terracotta-light);
+      outline-offset: 2px;
+    }
+
+    .form-feedback {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .form-feedback.is-success {
+      display: block;
+      background: rgba(47, 107, 63, 0.28);
+      border: 1px solid #5CC478;
+      color: #D6F8DF;
+    }
+
+    .form-feedback.is-error {
+      display: block;
+      background: rgba(31, 78, 140, 0.28);
+      border: 1px solid var(--terracotta-light);
+      color: #CFF1EC;
+    }
+
+    /* ==========================================================================
+       12. PIE DE PÁGINA Y BOTÓN FLOTANTE DE WHATSAPP
+       ========================================================================== */
+    .site-footer {
+      padding-top: 28px;
+      padding-bottom: 36px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .whatsapp-fab {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--green-ok);
+      color: #FFFFFF;
+      padding: 13px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 14px 30px -6px rgba(15, 31, 51, 0.42);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .whatsapp-fab:hover {
+      background-color: #245531;
+      transform: translateY(-2px);
+    }
+
+    .whatsapp-fab svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+
+    /* ==========================================================================
+       14. TENDENCIAS: GRANO, PROGRESO DE SCROLL, TITULAR CINÉTICO, INCLINACIÓN 3D,
+           BOTONES MAGNÉTICOS, FOCO QUE SIGUE AL CURSOR, REVELADO POR SCROLL, BENTO
+       ========================================================================== */
+    /* Grano de papel / concreto sobre toda la página */
+    body::after {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 90; opacity: 0.07; mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    /* Barra de avance de lectura (scroll-driven) */
+    .scroll-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--terracotta); transform-origin: 0 50%; transform: scaleX(0); }
+    @supports (animation-timeline: scroll()) {
+      .scroll-progress { animation: progresoLectura linear both; animation-timeline: scroll(root); }
+      @keyframes progresoLectura { to { transform: scaleX(1); } }
+    }
+    /* Titular cinético: cada palabra sube desde la línea base */
+    .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+    .w > span { display: inline-block; animation: palabraSube 0.95s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes palabraSube { from { transform: translateY(105%); } to { transform: none; } }
+    /* Escenario 3D del celular */
+    .hero-stage { perspective: 1300px; }
+    .phone-chassis { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+    .phone-glare { position: absolute; inset: 0; border-radius: 54px; pointer-events: none; z-index: 3;
+      background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.16) 46%, rgba(255, 255, 255, 0) 60%);
+      background-size: 250% 100%; background-position: var(--glare, 100%) 0; transition: background-position 0.6s ease; }
+    /* Botones magnéticos */
+    .ticker-item { display: inline-block; }
+    .magnetic { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease; will-change: transform; }
+    /* Foco de luz que sigue al cursor en tarjetas */
+    .spot { position: relative; isolation: isolate; }
+    .spot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; opacity: 0; transition: opacity 0.35s ease;
+      background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(95, 208, 192, 0.22), transparent 62%); }
+    .spot:hover::after { opacity: 1; }
+    /* Revelado por scroll nativo del navegador (sin JavaScript) */
+    @supports (animation-timeline: view()) {
+      .reveal { animation: revelar linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+      @keyframes revelar { from { opacity: 0.001; transform: translateY(34px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+    }
+    /* ---------- Bento: pensada para la obra ---------- */
+    .bento { display: grid; grid-template-columns: 1fr; gap: 14px; grid-auto-flow: dense; }
+    @media (min-width: 680px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } .b-a, .b-d { grid-column: span 2; } }
+    @media (min-width: 1040px) { .bento { grid-template-columns: repeat(4, minmax(0, 1fr)); } .b-a { grid-column: span 2; grid-row: span 2; } .b-d { grid-column: span 4; } }
+    .b-tile { background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 22px; padding: 24px; display: flex; flex-direction: column; gap: 10px; min-height: 190px; overflow: hidden; }
+    .b-tile h3 { font-family: var(--font-display); font-weight: 800; font-size: 1.28rem; line-height: 1.15; letter-spacing: -0.02em; }
+    .b-tile p { font-size: 0.92rem; color: var(--ink-muted); }
+    .b-kicker { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; color: var(--terracotta); text-transform: uppercase; }
+    .b-dark { background: var(--ink); color: var(--bg-concrete); border-color: var(--ink); }
+    .b-dark p { color: rgba(238, 242, 246, 0.72); }
+    .b-dark .b-kicker { color: var(--terracotta-light); }
+    .b-a h3 { font-size: clamp(1.6rem, 2.6vw, 2.2rem); }
+    /* señal que se cae y cola que se sube sola */
+    .senal { display: flex; align-items: flex-end; gap: 6px; height: 54px; margin-top: auto; }
+    .senal i { width: 12px; border-radius: 3px; background: var(--terracotta-light); animation: senal 5s ease-in-out infinite; }
+    .senal i:nth-child(1) { height: 25%; } .senal i:nth-child(2) { height: 50%; animation-delay: 0.15s; } .senal i:nth-child(3) { height: 75%; animation-delay: 0.3s; } .senal i:nth-child(4) { height: 100%; animation-delay: 0.45s; }
+    @keyframes senal { 0%, 18%, 82%, 100% { opacity: 1; } 32%, 68% { opacity: 0.12; } }
+    .cola { display: flex; flex-direction: column; gap: 8px; }
+    .cola-fila { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(238, 242, 246, 0.14); font-size: 0.86rem; }
+    .cola-estado { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 5px; animation: colaEstado 5s steps(1) infinite; }
+    @keyframes colaEstado { 0%, 30% { background: rgba(47, 107, 63, 0.4); color: #CFF5DA; } 30.01%, 70% { background: rgba(31, 78, 140, 0.4); color: #CFF1EC; } 70.01%, 100% { background: rgba(47, 107, 63, 0.4); color: #CFF5DA; } }
+    .cola-estado::after { content: "Subida"; animation: colaTexto 5s steps(1) infinite; }
+    @keyframes colaTexto { 0%, 30% { content: "Subida"; } 30.01%, 70% { content: "Guardada en el teléfono"; } 70.01%, 100% { content: "Subida"; } }
+    /* GPS con ondas */
+    .gps { position: relative; width: 64px; height: 64px; margin-top: auto; }
+    .gps span { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--terracotta); animation: ondaGps 2.4s ease-out infinite; }
+    .gps span:nth-child(2) { animation-delay: 0.8s; } .gps span:nth-child(3) { animation-delay: 1.6s; }
+    .gps svg { position: absolute; inset: 14px; }
+    @keyframes ondaGps { from { transform: scale(0.3); opacity: 0.9; } to { transform: scale(1.4); opacity: 0; } }
+    .roles-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+    .roles-chips span { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; padding: 5px 9px; border-radius: 6px; border: 1px solid var(--border-strong); background: #FFFFFF; }
+    .roles-chips span:first-child { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    .audit { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-muted); display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
+    .audit b { color: var(--ink); }
+    /* avisos que llegan uno tras otro */
+    .avisos { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 860px) { .avisos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .aviso { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; background: #FFFFFF; border: 1px solid var(--border-line); animation: avisoLlega 6s cubic-bezier(0.22, 1, 0.36, 1) infinite both; }
+    .aviso:nth-child(2) { animation-delay: 0.5s; } .aviso:nth-child(3) { animation-delay: 1s; }
+    @keyframes avisoLlega { 0% { opacity: 0.001; transform: translateY(14px); } 10%, 82% { opacity: 1; transform: none; } 94%, 100% { opacity: 0.001; transform: translateY(-6px); } }
+    .aviso-ico { width: 34px; height: 34px; border-radius: 9px; background: var(--terracotta-tint); color: var(--terracotta); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .aviso strong { display: block; font-size: 0.9rem; line-height: 1.3; }
+    .aviso span { font-size: 0.78rem; color: var(--ink-muted); }
+    @media (prefers-reduced-motion: reduce) { .w > span, .aviso, .senal i, .cola-estado, .cola-estado::after { animation: none !important; } .aviso { opacity: 1; } }
+
+
+    /* ==========================================================================
+       15. PLOMADA LATERAL E ÍNDICE DE OBRA EN TODAS LAS PANTALLAS
+       ========================================================================== */
+    /* Hilo de plomada compacto en tabletas, paneles estrechos y celulares */
+    @media (min-width: 600px) and (max-width: 1099px) {
+      .plumb-scroll-rail { display: block; left: 4px; }
+    }
+    @media (max-width: 599px) {
+      .plumb-scroll-rail { display: block; left: 3px; width: 16px; bottom: 14px; }
+      .plumb-rail-track, .plumb-rail-cord { left: 7px; }
+      .plumb-rail-bob { left: 0; width: 15px; height: 22px; }
+      .plumb-rail-bob svg { width: 15px; height: 22px; }
+      .plumb-ground-plate { left: 0; width: 15px; height: 3px; bottom: 6px; }
+    }
+
+    /* Medidor lateral: nombre de la sección actual y nombres al pasar el cursor */
+    .elevator-section {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--ink);
+      max-width: 112px;
+      text-align: right;
+      line-height: 1.2;
+      margin: -2px 2px 4px 0;
+    }
+    .elevator-stop .stop-name {
+      font-family: var(--font-body);
+      font-weight: 700;
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: max-width 0.3s ease, opacity 0.2s ease;
+    }
+    .level-elevator:hover .stop-name,
+    .level-elevator:focus-within .stop-name { max-width: 140px; opacity: 1; }
+
+    /* Índice flotante de obra (pantallas de menos de 1180 px) */
+    .obra-index {
+      position: fixed;
+      left: 24px;
+      bottom: 20px;
+      z-index: 49;
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .obra-index.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+    @media (min-width: 1180px) { .obra-index { display: none; } }
+    @media (max-width: 1179px) { .site-footer { padding-bottom: 96px; } }
+    .obra-index-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100vw - 120px);
+      padding: 11px 14px 12px;
+      border: 1px solid rgba(238, 242, 246, 0.16);
+      border-radius: 999px;
+      background: rgba(15, 31, 51, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #F8FAFC;
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 14px 30px -8px rgba(15, 31, 51, 0.45);
+    }
+    .obra-index-btn svg { flex-shrink: 0; }
+    .oi-level { font-family: var(--font-mono); font-size: 0.74rem; color: var(--terracotta-light); }
+    .oi-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .oi-chev { transition: transform 0.25s ease; }
+    .obra-index.is-open .oi-chev { transform: rotate(180deg); }
+    .oi-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(238, 242, 246, 0.12); }
+    .oi-bar i { position: absolute; inset: 0; background: var(--terracotta); transform-origin: 0 50%; transform: scaleX(0); }
+    .obra-index-list {
+      position: absolute;
+      left: 0;
+      bottom: calc(100% + 10px);
+      min-width: 236px;
+      padding: 8px;
+      border-radius: 16px;
+      background: rgba(251, 252, 254, 0.97);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 22px 44px -12px rgba(15, 31, 51, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+      transform-origin: 0 100%;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .obra-index.is-open .obra-index-list { opacity: 1; transform: none; pointer-events: auto; }
+    .obra-index-list a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+    .obra-index-list a em { font-style: normal; font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-subtle); }
+    .obra-index-list a:hover { background: rgba(15, 31, 51, 0.05); }
+    .obra-index-list a.is-current { background: var(--terracotta-tint); color: var(--terracotta-dark); }
+    .obra-index-list a.is-current em { color: var(--terracotta); }
+    @media (max-width: 479px) {
+      .whatsapp-fab { padding: 14px; }
+      .whatsapp-fab span { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { .obra-index, .obra-index-list, .stop-name { transition: none; } }
+
+
+    /* ==========================================================================
+       16. SEGURIDAD VERIFICADA (sello A+ y garantías comprobables)
+       ========================================================================== */
+    .seg-grid { display: grid; grid-template-columns: 1fr; gap: 36px; align-items: center; }
+    @media (min-width: 900px) { .seg-grid { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 64px; } }
+    .seg-sello {
+      position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+      padding: 34px 26px 28px; border-radius: 28px; background: var(--ink); color: var(--bg-concrete);
+      border: 1px solid var(--ink); overflow: hidden; text-decoration: none; isolation: isolate;
+      box-shadow: 0 30px 60px -28px rgba(15, 31, 51, 0.55);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .seg-sello:hover { transform: translateY(-4px); }
+    .seg-sello::before {   /* brillo que recorre el sello */
+      content: ""; position: absolute; inset: -40% -60%; z-index: -1; pointer-events: none;
+      background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.09) 50%, transparent 58%);
+      animation: segBrillo 5.5s ease-in-out infinite;
+    }
+    @keyframes segBrillo { 0%, 55% { transform: translateX(-45%); } 100% { transform: translateX(45%); } }
+    .seg-nota-caja { position: relative; width: 132px; height: 132px; border-radius: 26px; background: var(--green-ok);
+      display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+    .seg-nota-caja::after { content: ""; position: absolute; inset: -8px; border-radius: 32px; border: 2px solid rgba(47, 107, 63, 0.55);
+      animation: segOnda 2.8s ease-out infinite; }
+    @keyframes segOnda { from { transform: scale(0.92); opacity: 0.9; } to { transform: scale(1.18); opacity: 0; } }
+    .seg-nota-grande { font-family: var(--font-display); font-weight: 800; font-size: 4.6rem; line-height: 1; color: #FFFFFF; letter-spacing: -0.04em; }
+    .seg-escudo { position: absolute; right: -10px; bottom: -10px; width: 44px; height: 44px; border-radius: 50%; background: var(--bg-concrete);
+      color: var(--green-ok); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 4px var(--ink); }
+    .seg-quien { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; }
+    .seg-fecha { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.04em; color: rgba(238, 242, 246, 0.65); }
+    .seg-encabezados { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 6px 0 4px; }
+    .seg-encabezados span { font-family: var(--font-mono); font-size: 0.64rem; font-weight: 700; padding: 4px 7px; border-radius: 5px;
+      background: rgba(47, 107, 63, 0.35); color: #CFF5DA; }
+    .seg-ver { margin-top: 4px; font-weight: 800; font-size: 0.88rem; color: var(--terracotta-light); }
+    .seg-lista { list-style: none; display: grid; grid-template-columns: 1fr; gap: 12px; margin: 26px 0 18px; padding: 0; }
+    @media (min-width: 640px) { .seg-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .seg-lista li { display: flex; gap: 14px; align-items: flex-start; padding: 18px; border-radius: 18px; background: var(--bg-card); border: 1px solid var(--border-strong); }
+    .seg-ico { width: 40px; height: 40px; flex-shrink: 0; border-radius: 11px; background: var(--green-tint); color: var(--green-ok);
+      display: flex; align-items: center; justify-content: center; }
+    .seg-lista strong { display: block; font-size: 0.98rem; margin-bottom: 3px; }
+    .seg-lista li span:not(.seg-ico) { font-size: 0.88rem; color: var(--ink-muted); }
+    .seg-letra-chica { font-size: 0.78rem; color: var(--ink-subtle); max-width: 640px; }
+    .pie-seguro { display: inline-flex; align-items: center; gap: 6px; color: inherit; font-weight: 700; text-decoration: none; border-bottom: 1px dotted currentColor; }
+    @media (prefers-reduced-motion: reduce) { .seg-sello::before, .seg-nota-caja::after { animation: none; } }
+
+    /* ==========================================================================
+       13. ACCESIBILIDAD: PREFERS-REDUCED-MOTION
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .ticker-track {
+        animation: none !important;
+        flex-wrap: wrap;
+        width: 100%;
+        justify-content: center;
+        gap: 12px;
+      }
+
+      .ticker-group[aria-hidden="true"] {
+        display: none;
+      }
+
+      .bp-draw {
+        stroke-dashoffset: 0 !important;
+      }
+    }
+  
+    /* ==========================================================================
+       GROMA BUILD · PIEZAS NUEVAS (groma de portada, video, para quién)
+       ========================================================================== */
+    .logo-groma { display: block; }
+    .groma-hero { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 14px 14px rgba(15, 31, 51, 0.18)); }
+    .groma-hero .plomo { will-change: transform; }
+
+    .video-head { display: grid; gap: 8px 48px; align-items: end; margin-bottom: 28px; }
+    @media (min-width: 960px) { .video-head { grid-template-columns: 1.1fr 0.9fr; } .video-head .section-lead { margin-bottom: 6px; } }
+    .video-frame { position: relative; border-radius: var(--radius-lg); overflow: hidden; background: #0F1F33; aspect-ratio: 16 / 9;
+      box-shadow: 0 30px 60px -24px rgba(15, 31, 51, 0.45), 0 0 0 1px rgba(15, 31, 51, 0.12); }
+    .video-frame video { display: block; width: 100%; height: 100%; object-fit: cover; background: #0F1F33; }
+
+    .audiencias { display: grid; gap: 20px; margin-top: 8px; }
+    @media (min-width: 860px) { .audiencias { grid-template-columns: 1fr 1fr; } }
+    .aud-card { position: relative; background: var(--bg-card); border: 1px solid var(--border-line); border-radius: var(--radius-lg);
+      padding: clamp(24px, 3vw, 36px); box-shadow: var(--shadow-card); overflow: hidden; }
+    .aud-card h3 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.3rem, 2.2vw, 1.65rem); letter-spacing: -0.02em; line-height: 1.15; margin: 14px 0 6px; }
+    .aud-card > p { color: var(--ink-muted); margin-bottom: 18px; }
+    .aud-letra { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px;
+      font-family: var(--font-mono); font-weight: 700; background: var(--terracotta-tint); color: var(--terracotta); }
+    .aud-oscura { background: #0F1F33; color: #FFFFFF; border-color: rgba(255, 255, 255, 0.08); }
+    .aud-oscura > p { color: rgba(238, 242, 246, 0.72); }
+    .aud-oscura .aud-letra { background: rgba(95, 208, 192, 0.14); color: #5FD0C0; }
+    .aud-oscura .role-bullets li { color: rgba(255, 255, 255, 0.92); }
+    .aud-oscura .role-bullets li svg { color: #5FD0C0; }
+    .video-play { position: absolute; left: 50%; top: 73%; z-index: 2; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; color: #0F1F33; background: #5FD0C0;
+      box-shadow: 0 0 0 10px rgba(95, 208, 192, 0.22), 0 18px 36px -10px rgba(0, 0, 0, 0.5); transition: transform 0.2s ease; }
+    .video-play:hover { transform: scale(1.06); }
+    .video-play svg { margin-left: 4px; }
+    .video-frame.en-curso .video-play { display: none; }
+    @media (max-width: 640px) { .video-play { display: none; } }
+    .aud-comun { margin-top: 22px; color: var(--ink-muted); font-weight: 600; }
+    .hero-headline { font-size: clamp(2.7rem, 6vw, 4.6rem); }
+    .fc-meta { gap: 10px; } .fc-meta span { white-space: nowrap; }
+    @media (min-width: 960px) and (max-width: 1199px) { .floating-card-1 { display: none; } }
+    @media (min-width: 1200px) { .hero-headline { font-size: 4.3rem; } .floating-card-1 { left: max(-100px, calc(50% - 344px)); } }
+  </style>
+</head>
+<body>
+<!-- ========================================================================
+       HILO DE PLOMADA LATERAL QUE BAJA CON EL SCROLL (N+0.00 -> N+12.00)
+       ======================================================================== -->
+  <div class="plumb-scroll-rail" aria-hidden="true">
+    <div class="plumb-rail-track"></div>
+    <div class="plumb-rail-cord" id="plumbRailCord"></div>
+    <div class="plumb-rail-bob" id="plumbRailBob">
+      <svg viewBox="0 0 24 36" width="20" height="30" fill="none">
+        <rect x="10.4" y="0" width="3.2" height="7" rx="1" fill="#163A6A"/>
+        <circle cx="12" cy="17" r="9" fill="#2E9E8F" stroke="#163A6A" stroke-width="1.4"/>
+        <circle cx="9.2" cy="14.2" r="2.4" fill="#FFFFFF" fill-opacity="0.35"/>
+      </svg>
+    </div>
+    <div class="plumb-ground-plate" id="plumbGroundPlate"></div>
+  </div>
+
+  <!-- ========================================================================
+       MEDIDOR DE NIVEL FIJO (ASCENSOR DE OBRA / MIRA TOPOGRÁFICA)
+       ======================================================================== -->
+  <aside class="level-elevator" aria-label="Medidor de nivel de obra">
+    <div class="elevator-readout" id="elevatorReadout">N+0.00</div>
+    <div class="elevator-section" id="elevatorSection">Inicio</div>
+    <nav class="elevator-stops">
+      <a href="#nivel-0" class="elevator-stop is-current" data-target="nivel-0">
+        <span class="stop-name">Inicio</span>
+        <span>N+0.00</span>
+        <i class="stop-dot"></i>
+      </a>
+      <a href="#nivel-3" class="elevator-stop" data-target="nivel-3">
+        <span class="stop-name">Cómo funciona</span>
+        <span>N+3.00</span>
+        <i class="stop-dot"></i>
+      </a>
+      <a href="#nivel-6" class="elevator-stop" data-target="nivel-6">
+        <span class="stop-name">Para quién</span>
+        <span>N+6.00</span>
+        <i class="stop-dot"></i>
+      </a>
+      <a href="#nivel-9" class="elevator-stop" data-target="nivel-9">
+        <span class="stop-name">Planos</span>
+        <span>N+9.00</span>
+        <i class="stop-dot"></i>
+      </a>
+      <a href="#nivel-12" class="elevator-stop" data-target="nivel-12">
+        <span class="stop-name">Cotización</span>
+        <span>N+12.00</span>
+        <i class="stop-dot"></i>
+      </a>
+    </nav>
+  </aside>
+
+
+  <!-- ========================================================================
+       ÍNDICE DE OBRA FLOTANTE (TABLETAS Y CELULARES)
+       ======================================================================== -->
+  <div class="obra-index" id="obraIndex">
+    <nav class="obra-index-list" id="obraIndexList" aria-label="Índice de la página">
+      <a href="#nivel-0" data-target="nivel-0"><span>Inicio</span><em>▽ N+0.00</em></a>
+      <a href="#nivel-3" data-target="nivel-3"><span>Cómo funciona</span><em>▽ N+3.00</em></a>
+      <a href="#nivel-6" data-target="nivel-6"><span>Para quién</span><em>▽ N+6.00</em></a>
+      <a href="#nivel-9" data-target="nivel-9"><span>Planos</span><em>▽ N+9.00</em></a>
+      <a href="#nivel-12" data-target="nivel-12"><span>Cotización</span><em>▽ N+12.00</em></a>
+    </nav>
+    <button type="button" class="obra-index-btn" id="obraIndexBtn" aria-expanded="false" aria-controls="obraIndexList" aria-label="Abrir índice de la página">
+      <svg width="12" height="17" viewBox="0 0 28 37" fill="none" aria-hidden="true"><rect x="12.4" y="1" width="3.2" height="10" rx="1" fill="#5FD0C0"/><circle cx="14" cy="23" r="10" fill="#2E9E8F"/></svg>
+      <span class="oi-level" id="oiLevel">N+0.00</span>
+      <span class="oi-name" id="oiName">Inicio</span>
+      <svg class="oi-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+      <span class="oi-bar" aria-hidden="true"><i id="oiBar"></i></span>
+    </button>
+  </div>
+
+  <!-- ========================================================================
+       1. BARRA SUPERIOR FIJA Y TRANSLÚCIDA
+       ======================================================================== -->
+  <header class="site-header">
+    <span class="scroll-progress" aria-hidden="true"></span>
+    <div class="container nav-inner">
+      <a href="#nivel-0" class="brand-logo" aria-label="Groma Build — Inicio">
+        <svg class="logo-groma" viewBox="0 0 489 112" role="img" aria-label="Groma Build"><g><line x1="50" y1="32" x2="50" y2="101" stroke="#163A6A" stroke-width="6.2" stroke-linecap="round"/><g class="plomo" data-x="81.13" data-y="39.85"><line x1="81.13" y1="39.85" x2="81.13" y2="71.85" stroke="#2E9E8F" stroke-width="2.2" stroke-linecap="round"/><circle cx="81.13" cy="75.06" r="4.4" fill="#2E9E8F"/></g><g class="plomo" data-x="28.2" data-y="43.21"><line x1="28.2" y1="43.21" x2="28.2" y2="75.21" stroke="#2E9E8F" stroke-width="2.2" stroke-linecap="round"/><circle cx="28.2" cy="78.42" r="4.4" fill="#2E9E8F"/></g><g class="plomo" data-x="18.87" data-y="24.15"><line x1="18.87" y1="24.15" x2="18.87" y2="56.15" stroke="#2E9E8F" stroke-width="2.2" stroke-linecap="round"/><circle cx="18.87" cy="59.36" r="4.4" fill="#2E9E8F"/></g><g class="plomo" data-x="71.8" data-y="20.79"><line x1="71.8" y1="20.79" x2="71.8" y2="52.79" stroke="#2E9E8F" stroke-width="2.2" stroke-linecap="round"/><circle cx="71.8" cy="56.00" r="4.4" fill="#2E9E8F"/></g><line x1="81.13" y1="39.85" x2="18.87" y2="24.15" stroke="#163A6A" stroke-width="6.0" stroke-linecap="round"/><line x1="28.20" y1="43.21" x2="71.80" y2="20.79" stroke="#163A6A" stroke-width="6.0" stroke-linecap="round"/><circle cx="50" cy="32" r="5.2" fill="#163A6A"/></g><path transform="translate(112.00 78) scale(0.03516 -0.03516)" d="M603 -432C909 -432 1119 -294 1119 41V1056H828V903H827C760 1020 650 1078 513 1078C243 1078 58 853 58 536C58 221 239 -1 515 -1C653 -1 764 55 827 179H828V17C828 -135 747 -215 603 -215C493 -215 415 -170 394 -90H110C140 -295 303 -432 603 -432ZM591 235C448 235 355 346 355 540C355 734 448 844 591 844C740 844 839 724 839 540C839 355 740 235 591 235Z" fill="#163A6A"/><path transform="translate(153.43 78) scale(0.03516 -0.03516)" d="M104 0H399V572C399 731 488 815 609 815C659 815 714 811 736 810V1061C712 1062 683 1063 649 1063C510 1063 430 1003 391 876H388V1056H104Z" fill="#163A6A"/><path transform="translate(178.69 78) scale(0.03516 -0.03516)" d="M594 -24C915 -24 1131 196 1131 527C1131 858 915 1080 594 1080C274 1080 58 858 58 527C58 196 274 -24 594 -24ZM594 215C451 215 355 331 355 527C355 724 452 841 594 841C737 841 834 724 834 527C834 331 738 215 594 215Z" fill="#163A6A"/><path transform="translate(218.89 78) scale(0.03516 -0.03516)" d="M104 0H399V623C399 759 483 835 588 835C691 835 763 764 763 654V0H1047V636C1047 754 1118 835 1232 835C1333 835 1411 773 1411 646V0H1705V700C1705 942 1554 1078 1351 1078C1198 1078 1068 1001 1013 872C969 1001 850 1078 708 1078C574 1078 451 1009 388 866V1056H104Z" fill="#163A6A"/><path transform="translate(280.92 78) scale(0.03516 -0.03516)" d="M427 -18C589 -18 680 46 736 149H740V0H1028V716C1028 942 862 1078 573 1078C283 1078 111 940 98 722H375C382 803 454 859 564 859C672 859 737 805 737 727V720C737 652 669 643 476 624C256 604 64 536 64 298C64 87 216 -18 427 -18ZM509 187C410 187 346 231 346 306C346 390 426 429 527 444C622 459 705 473 739 492V386C739 272 651 187 509 187Z" fill="#163A6A"/><path transform="translate(337.12 78) scale(0.03516 -0.03516)" d="M655 -21C930 -21 1113 201 1113 528C1113 854 929 1077 656 1077C519 1077 400 1020 332 903H330V1490H119V0H326V161H328C399 38 517 -21 655 -21ZM612 161C432 161 316 306 316 528C316 750 432 896 612 896C782 896 899 767 899 528C899 290 782 161 612 161Z" fill="#2E9E8F"/><path transform="translate(377.01 78) scale(0.03516 -0.03516)" d="M501 -21C641 -21 748 39 820 159V0H1027V1056H816V448C816 252 705 168 562 168C415 168 330 255 330 424V1056H119V398C119 122 284 -21 501 -21Z" fill="#2E9E8F"/><path transform="translate(415.69 78) scale(0.03516 -0.03516)" d="M119 0H330V1056H119ZM224 1238C299 1238 358 1295 358 1367C358 1440 299 1497 224 1497C149 1497 91 1440 91 1367C91 1295 149 1238 224 1238Z" fill="#2E9E8F"/><path transform="translate(429.88 78) scale(0.03516 -0.03516)" d="M330 1490H119V0H330Z" fill="#2E9E8F"/><path transform="translate(444.06 78) scale(0.03516 -0.03516)" d="M525 -21C663 -21 781 38 852 161H854V0H1061V1490H850V903H848C780 1020 661 1077 524 1077C251 1077 67 854 67 528C67 201 250 -21 525 -21ZM568 161C398 161 281 290 281 528C281 767 398 896 568 896C748 896 864 750 864 528C864 306 748 161 568 161Z" fill="#2E9E8F"/></svg>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#nivel-3" data-nav="nivel-3">Cómo funciona</a>
+        <a href="#nivel-6" data-nav="nivel-6">Para quién</a>
+        <a href="#nivel-9" data-nav="nivel-9">Planos</a>
+        <a href="#nivel-12" data-nav="nivel-12">Cotización</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="#nivel-12" class="btn btn-dark magnetic">Solicitar demo</a>
+        <button type="button" class="burger-btn" id="burgerBtn" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Abrir menú de navegación">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="7" x2="21" y2="7"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="17" x2="21" y2="17"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Menú desplegable móvil -->
+  <div class="mobile-drawer" id="mobileDrawer" role="navigation" aria-label="Menú móvil">
+    <a href="#nivel-3">Cómo funciona <span class="mono-cota">▽ N+3.00</span></a>
+    <a href="#nivel-6">Para quién <span class="mono-cota">▽ N+6.00</span></a>
+    <a href="#nivel-9">Planos <span class="mono-cota">▽ N+9.00</span></a>
+    <a href="#nivel-12">Cotización <span class="mono-cota">▽ N+12.00</span></a>
+  </div>
+
+  <main>
+    <!-- ======================================================================
+         2. PORTADA (▽ N+0.00)
+         ====================================================================== -->
+    <section id="nivel-0" class="hero-section" data-level="N+0.00" data-altitude="0">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="level-tag is-lit" data-level-tag>
+            <span class="datum-symbol">▽</span>
+            <span>N+0.00 · NIVEL DE REPLANTEO</span>
+          </div>
+
+          <div class="hero-title-wrap">
+            <!-- Groma: cruz sobre el bastón, con plomadas que se mecen -->
+            <div class="hero-pendulum-rig" id="pendulumRig" title="Mueve el cursor o toca para mecer las plomadas">
+              <svg class="groma-hero" viewBox="0 0 100 236" fill="none" aria-hidden="true">
+                <path d="M45.5 230 L50 236 L54.5 230 Z" fill="#163A6A"/>
+                <line x1="50" y1="30" x2="50" y2="234" stroke="#163A6A" stroke-width="5.6" stroke-linecap="round"/><g class="plomo" data-x="81.13" data-y="37.85"><line x1="81.13" y1="37.85" x2="81.13" y2="81.85" stroke="#2E9E8F" stroke-width="2.0" stroke-linecap="round"/><circle cx="81.13" cy="85.79" r="5.4" fill="#2E9E8F"/></g><g class="plomo" data-x="28.2" data-y="41.21"><line x1="28.2" y1="41.21" x2="28.2" y2="85.21" stroke="#2E9E8F" stroke-width="2.0" stroke-linecap="round"/><circle cx="28.2" cy="89.15" r="5.4" fill="#2E9E8F"/></g><g class="plomo" data-x="18.87" data-y="22.15"><line x1="18.87" y1="22.15" x2="18.87" y2="66.15" stroke="#2E9E8F" stroke-width="2.0" stroke-linecap="round"/><circle cx="18.87" cy="70.09" r="5.4" fill="#2E9E8F"/></g><g class="plomo" data-x="71.8" data-y="18.79"><line x1="71.8" y1="18.79" x2="71.8" y2="62.79" stroke="#2E9E8F" stroke-width="2.0" stroke-linecap="round"/><circle cx="71.8" cy="66.73" r="5.4" fill="#2E9E8F"/></g><line x1="81.13" y1="37.85" x2="18.87" y2="22.15" stroke="#163A6A" stroke-width="5.4" stroke-linecap="round"/><line x1="28.20" y1="41.21" x2="71.80" y2="18.79" stroke="#163A6A" stroke-width="5.4" stroke-linecap="round"/><circle cx="50" cy="30" r="5.0" fill="#163A6A"/>
+              </svg>
+            </div>
+
+            <h1 class="hero-headline" aria-label="Tu obra, a escuadra.">
+              <span class="w" aria-hidden="true"><span style="animation-delay: 0.15s">Tu</span></span> <span class="w" aria-hidden="true"><span style="animation-delay: 0.27s">obra,</span></span><br><span class="w" aria-hidden="true"><span style="animation-delay: 0.42s">a</span></span> <span class="w" aria-hidden="true"><span style="animation-delay: 0.54s">escuadra<span class="accent-dot">.</span></span></span>
+            </h1>
+          </div>
+
+          <p class="hero-subtitle">
+            Avance por partida, cronograma, pedidos, subcontratistas y costos en una sola plataforma. Lo que se reporta en la obra por la mañana, la dirección lo ve convertido en costo antes del cierre.
+          </p>
+
+          <div class="hero-cta-group">
+            <a href="#nivel-12" class="btn btn-terracotta magnetic">
+              <span>Solicitar una demo</span>
+              <svg class="icon-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" y1="10" x2="16" y2="10"/>
+                <polyline points="11 5 16 10 11 15"/>
+              </svg>
+            </a>
+            <a href="#nivel-3" class="btn btn-outline">
+              <span>Ver cómo funciona</span>
+            </a>
+          </div>
+
+          <div class="hero-proof">
+            <span class="hero-proof-dot" aria-hidden="true"></span>
+            <span>Para constructoras con personal propio y desarrolladores que subcontratan. En uso diario en obras de Punta Cana, Cap Cana y Bávaro.</span>
+          </div>
+        </div>
+
+        <!-- Celular moderno en CSS + tarjetas flotantes -->
+        <div class="hero-stage">
+          <div class="phone-chassis" id="phoneChassis" role="region" aria-label="Vista previa de la aplicación Groma Build en el celular">
+            <span class="phone-glare" id="phoneGlare" aria-hidden="true"></span>
+            <div class="phone-screen">
+              <div class="phone-status" aria-hidden="true">
+                <span>7:12</span>
+                <span class="ps-icons">
+                  <svg width="17" height="11" viewBox="0 0 17 11" fill="#0F1F33"><rect x="0" y="7" width="3" height="4" rx="0.8"/><rect x="4.5" y="5" width="3" height="6" rx="0.8"/><rect x="9" y="2.5" width="3" height="8.5" rx="0.8"/><rect x="13.5" y="0" width="3" height="11" rx="0.8"/></svg>
+                  <svg width="15" height="11" viewBox="0 0 15 11" fill="#0F1F33"><path d="M7.5 2.2c2.1 0 4 .8 5.5 2.1l1.2-1.3C12.4 1.3 10.1.4 7.5.4S2.6 1.3.8 3l1.2 1.3c1.5-1.3 3.4-2.1 5.5-2.1z"/><path d="M7.5 5.6c1.2 0 2.3.4 3.1 1.2l1.2-1.3c-1.2-1-2.7-1.6-4.3-1.6S4.4 4.5 3.2 5.5l1.2 1.3c.8-.8 1.9-1.2 3.1-1.2z"/><circle cx="7.5" cy="9.2" r="1.6"/></svg>
+                  <svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x="0.6" y="0.6" width="22" height="10.8" rx="3.2" stroke="#0F1F33" stroke-opacity="0.45" stroke-width="1.2"/><rect x="2.4" y="2.4" width="15" height="7.2" rx="1.8" fill="#0F1F33"/><path d="M24.3 4v4c.8-.3 1.3-1 1.3-2s-.5-1.7-1.3-2z" fill="#0F1F33" fill-opacity="0.45"/></svg>
+                </span>
+              </div>
+              <div class="phone-island" aria-hidden="true">
+                <div class="phone-lens"></div>
+              </div>
+
+              <div class="app-header">
+                <div>
+                  <div class="app-kicker">Avance de obra</div>
+                  <div class="app-project-name">Residencial Norte</div>
+                </div>
+                <span class="sample-badge">Datos de ejemplo</span>
+              </div>
+
+              <div class="app-attendance-box">
+                <div class="app-attendance-top">
+                  <div class="app-attendance-count">
+                    <span class="count-up" data-target="12">12</span> de 16 al día
+                  </div>
+                  <div class="app-attendance-pct"><span class="count-up" data-target="75">75</span>%</div>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="--target-width: 75%;"></div>
+                </div>
+              </div>
+
+              <ul class="worker-list" id="workerList">
+                <li class="worker-row">
+                  <div class="worker-info">
+                    <strong>Bloques 6"</strong>
+                    <span>Casa 12 · 2do nivel · 3 fotos</span>
+                  </div>
+                  <div class="worker-status status-present">
+                    <span>64 %</span>
+                    <span class="check-badge" data-seq-check>
+                      <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="2.5 6.5 5 9 9.5 3.5"/>
+                      </svg>
+                    </span>
+                  </div>
+                </li>
+                <li class="worker-row">
+                  <div class="worker-info">
+                    <strong>Pañete interior</strong>
+                    <span>Casa 08 · listo para cubicar</span>
+                  </div>
+                  <div class="worker-status status-present">
+                    <span>100 %</span>
+                    <span class="check-badge" data-seq-check>
+                      <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="2.5 6.5 5 9 9.5 3.5"/>
+                      </svg>
+                    </span>
+                  </div>
+                </li>
+                <li class="worker-row">
+                  <div class="worker-info">
+                    <strong>Losa de techo</strong>
+                    <span>Casa 14 · ruta crítica</span>
+                  </div>
+                  <div class="worker-status status-half">2 días tarde</div>
+                </li>
+                <li class="worker-row">
+                  <div class="worker-info">
+                    <strong>Inst. sanitarias</strong>
+                    <span>Casa 03</span>
+                  </div>
+                  <div class="worker-status status-pending">sin reportar</div>
+                </li>
+              </ul>
+
+              <button type="button" class="app-close-day-btn" id="demoCloseDayBtn">Enviar avance</button>
+              <nav class="app-tabbar" aria-hidden="true">
+                <span class="app-tab is-on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/></svg>Avance</span>
+                <span class="app-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/><path d="M7 13h6M10 17h7"/></svg>Cronograma</span>
+                <span class="app-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>Planos</span>
+                <span class="app-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>Pedidos</span>
+              </nav>
+              <div class="phone-home-bar" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <!-- Tarjetas flotantes -->
+          <div class="floating-cards-mobile-wrap">
+            <div class="floating-card floating-card-1">
+              <div class="fc-header">
+                <span>AJUSTE · SUBCONTRATISTA</span>
+                <span class="sample-badge">Datos de ejemplo</span>
+              </div>
+              <div class="fc-title">Terminación Casa 12 — <span class="count-up" data-target="72">72</span> % del ajuste</div>
+              <div class="progress-track">
+                <div class="progress-fill" style="--target-width: 72%; background: var(--teal);"></div>
+              </div>
+              <div class="fc-meta">
+                <span>Partida T-03</span>
+                <span>Adelanto aplicado</span>
+              </div>
+            </div>
+
+            <div class="floating-card floating-card-2">
+              <div class="fc-header">
+                <span>PANEL · 5:05 P. M.</span>
+                <span class="sample-badge">Datos de ejemplo</span>
+              </div>
+              <div class="fc-title">Costo del día ya calculado</div>
+              <div class="fc-pill-green">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polyline points="3 8.5 6.5 12 13 4.5"/>
+                </svg>
+                <span>Cubicación lista para aprobar</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. CINTA EN MOVIMIENTO (BANDA OSCURA)
+         ====================================================================== -->
+    <div class="ticker-band" aria-label="Módulos incluidos en Groma Build">
+      <div class="ticker-track">
+        <div class="ticker-group">
+          <span class="ticker-item">Avance por partida</span>
+          <span class="ticker-sep" aria-hidden="true">▽</span>
+          <span class="ticker-item">Cronograma con ruta crítica</span>
+          <span class="ticker-sep" aria-hidden="true">▽</span>
+          <span class="ticker-item">Pedidos con aprobación</span>
+          <span class="ticker-sep" aria-hidden="true">▽</span>
+          <span class="ticker-item">Ajustes y adelantos</span>
+          <span class="ticker-sep" aria-hidden="true">▽</span>
+          <span class="ticker-item">Cubicaciones</span>
+          <span class="ticker-sep" aria-hidden="true">▽</span>
+          <span class="ticker-item">Costos por obra</span>
+          <span class="ticker-sep" aria-hidden="true">▽</span>
+          <span class="ticker-item">Planos PDF y DXF</span>
+          <span class="ticker-sep" aria-hidden="true">▽</span>
+          <span class="ticker-item">Asistencia con GPS</span>
+          <span class="ticker-sep" aria-hidden="true">▽</span>
+          <span class="ticker-item">Funciona sin señal</span>
+          <span class="ticker-sep" aria-hidden="true">▽</span>
+        </div>
+        <div class="ticker-group" aria-hidden="true">
+          <span class="ticker-item">Avance por partida</span>
+          <span class="ticker-sep">▽</span>
+          <span class="ticker-item">Cronograma con ruta crítica</span>
+          <span class="ticker-sep">▽</span>
+          <span class="ticker-item">Pedidos con aprobación</span>
+          <span class="ticker-sep">▽</span>
+          <span class="ticker-item">Ajustes y adelantos</span>
+          <span class="ticker-sep">▽</span>
+          <span class="ticker-item">Cubicaciones</span>
+          <span class="ticker-sep">▽</span>
+          <span class="ticker-item">Costos por obra</span>
+          <span class="ticker-sep">▽</span>
+          <span class="ticker-item">Planos PDF y DXF</span>
+          <span class="ticker-sep">▽</span>
+          <span class="ticker-item">Asistencia con GPS</span>
+          <span class="ticker-sep">▽</span>
+          <span class="ticker-item">Funciona sin señal</span>
+          <span class="ticker-sep">▽</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         VIDEO · MÍRALA EN ACCIÓN
+         ====================================================================== -->
+    <section id="video" class="section-block video-block" aria-label="Video de Groma Build">
+      <div class="container">
+        <div class="video-head">
+          <div>
+            <span class="b-kicker">Mírala en acción</span>
+            <h2 class="section-title reveal">Groma Build en menos de dos minutos.</h2>
+          </div>
+          <p class="section-lead reveal">Un recorrido por el panel de dirección, el pase de lista, el avance y el cronograma, los costos, los pedidos y los planos. Todo con datos de ejemplo.</p>
+        </div>
+        <div class="video-frame reveal">
+          <button type="button" class="video-play" id="videoPlay" aria-label="Reproducir el video">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+          </button>
+          <video id="videoGroma" controls preload="none" playsinline poster="img/video-portada.jpg" width="1280" height="720">
+            <source src="media/groma-build.mp4" type="video/mp4">
+            Tu navegador no puede reproducir este video.
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4. UN DÍA EN OBRA (▽ N+3.00)
+         ====================================================================== -->
+    <section id="nivel-3" class="section-block" data-level="N+3.00" data-altitude="25">
+      <div class="container sat-grid">
+        <div>
+          <div class="level-tag" data-level-tag>
+            <span class="datum-symbol">▽</span>
+            <span>N+3.00 · CÓMO FUNCIONA</span>
+          </div>
+          <h2 class="section-title reveal">Se registra una vez en la obra. Lo demás se calcula solo.</h2>
+          <p class="section-lead reveal">Todo cae en un mismo registro de obra. Nadie digita dos veces: lo que el ingeniero reporta por la mañana ya es cubicación, cronograma y costo antes del cierre.</p>
+          <div class="sat-legend">
+            <span><i style="background: #FFFFFF; border: 1.5px solid var(--terracotta);"></i>Lo que el ingeniero registra en la obra</span>
+            <span><i style="background: var(--ink);"></i>Lo que la plataforma calcula sola</span>
+          </div>
+        </div>
+        <div class="sat reveal" role="img" aria-label="Esquema: avance, pedidos, calidad y planos, y asistencia alimentan un mismo registro de obra, que calcula el panel de dirección, los costos, las cubicaciones y el cronograma">
+          <div class="sat-orbita" aria-hidden="true"></div>
+          <div class="sat-anillo" aria-hidden="true"></div>
+          <svg viewBox="0 0 100 100" aria-hidden="true"><line class="sat-flujo" x1="35.84" y1="15.82" x2="50" y2="50" stroke="#1F4E8C"/><line class="sat-flujo" x1="15.82" y1="35.84" x2="50" y2="50" stroke="#1F4E8C"/><line class="sat-flujo" x1="15.82" y1="64.16" x2="50" y2="50" stroke="#1F4E8C"/><line class="sat-flujo" x1="35.84" y1="84.18" x2="50" y2="50" stroke="#1F4E8C"/><line class="sat-flujo" x1="50" y1="50" x2="64.16" y2="15.82" stroke="#0F1F33"/><line class="sat-flujo" x1="50" y1="50" x2="84.18" y2="35.84" stroke="#0F1F33"/><line class="sat-flujo" x1="50" y1="50" x2="84.18" y2="64.16" stroke="#0F1F33"/><line class="sat-flujo" x1="50" y1="50" x2="64.16" y2="84.18" stroke="#0F1F33"/></svg>
+          <div class="sat-centro" aria-hidden="true">
+            <span class="sat-onda"></span>
+            <div class="sat-nucleo">
+              <svg viewBox="0 0 100 100" style="position: static; width: 34px; height: 34px;"><line x1="50" y1="26" x2="50" y2="95" stroke="#FFFFFF" stroke-width="9.6" stroke-linecap="round"/><g class="plomo" data-x="81.13" data-y="33.85"><line x1="81.13" y1="33.85" x2="81.13" y2="65.85" stroke="#5FD0C0" stroke-width="3.4" stroke-linecap="round"/><circle cx="81.13" cy="70.81" r="6.8" fill="#5FD0C0"/></g><g class="plomo" data-x="28.2" data-y="37.21"><line x1="28.2" y1="37.21" x2="28.2" y2="69.21" stroke="#5FD0C0" stroke-width="3.4" stroke-linecap="round"/><circle cx="28.2" cy="74.17" r="6.8" fill="#5FD0C0"/></g><g class="plomo" data-x="18.87" data-y="18.15"><line x1="18.87" y1="18.15" x2="18.87" y2="50.15" stroke="#5FD0C0" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.87" cy="55.11" r="6.8" fill="#5FD0C0"/></g><g class="plomo" data-x="71.8" data-y="14.79"><line x1="71.8" y1="14.79" x2="71.8" y2="46.79" stroke="#5FD0C0" stroke-width="3.4" stroke-linecap="round"/><circle cx="71.8" cy="51.75" r="6.8" fill="#5FD0C0"/></g><line x1="81.13" y1="33.85" x2="18.87" y2="18.15" stroke="#FFFFFF" stroke-width="9.3" stroke-linecap="round"/><line x1="28.20" y1="37.21" x2="71.80" y2="14.79" stroke="#FFFFFF" stroke-width="9.3" stroke-linecap="round"/><circle cx="50" cy="26" r="8" fill="#FFFFFF"/></svg>
+              <strong>Un mismo registro de obra</strong>
+              <span>permisos · auditoría · respaldo</span>
+            </div>
+          </div>
+          <ul class="sat-lista" aria-hidden="true">
+          <li class="sat-nodo sat-in" style="left: 35.84%; top: 15.82%; animation-delay: 0.0s"><strong>Avance por partida</strong><span>con fotos por casa</span></li>
+          <li class="sat-nodo sat-in" style="left: 15.82%; top: 35.84%; animation-delay: 0.9s"><strong>Pedidos</strong><span>ligados a su partida</span></li>
+          <li class="sat-nodo sat-in" style="left: 15.82%; top: 64.16%; animation-delay: 1.8s"><strong>Calidad y planos</strong><span>marcas sobre el plano</span></li>
+          <li class="sat-nodo sat-in" style="left: 35.84%; top: 84.18%; animation-delay: 2.7s"><strong>Asistencia con GPS</strong><span>si trabajas por jornal</span></li>
+          <li class="sat-nodo sat-out" style="left: 64.16%; top: 15.82%; animation-delay: 3.6s"><strong>Panel de dirección</strong><span>todas las obras</span></li>
+          <li class="sat-nodo sat-out" style="left: 84.18%; top: 35.84%; animation-delay: 4.5s"><strong>Costos por obra</strong><span>al día, sin esperar</span></li>
+          <li class="sat-nodo sat-out" style="left: 84.18%; top: 64.16%; animation-delay: 5.4s"><strong>Cubicaciones</strong><span>adelantos descontados</span></li>
+          <li class="sat-nodo sat-out" style="left: 64.16%; top: 84.18%; animation-delay: 6.3s"><strong>Cronograma</strong><span>real contra lo programado</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         5. PARA QUIÉN (▽ N+6.00)
+         ====================================================================== -->
+    <!-- ======================================================================
+         BENTO · PENSADA PARA LA OBRA
+         ====================================================================== -->
+    <section class="section-block" aria-label="Pensada para la obra">
+      <div class="container">
+        <h2 class="section-title reveal">Pensada para la obra, no para la oficina.</h2>
+        <p class="section-lead reveal">Lo que pasa de verdad en un solar dominicano: poca señal, mucho sol y cada quien con su responsabilidad.</p>
+        <div class="bento">
+          <article class="b-tile b-dark b-a spot reveal">
+            <span class="b-kicker">Sin señal en el solar</span>
+            <h3>Se marca igual. Se sube sola cuando vuelve la señal.</h3>
+            <p>La asistencia se guarda en el teléfono con su hora y su GPS reales. Nadie pierde un día de trabajo por una mala cobertura.</p>
+            <div class="cola" aria-hidden="true">
+              <div class="cola-fila"><span>Ramón Peña · 7:04</span><span class="cola-estado"></span></div>
+              <div class="cola-fila"><span>Luis Mejía · 7:06</span><span class="cola-estado" style="animation-delay: 0.4s"></span></div>
+            </div>
+            <div class="senal" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          </article>
+          <article class="b-tile spot reveal">
+            <span class="b-kicker">GPS en cada marca</span>
+            <h3>Se sabe quién estuvo y dónde.</h3>
+            <div class="gps" aria-hidden="true"><span></span><span></span><span></span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="#1F4E8C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+            </div>
+          </article>
+          <article class="b-tile spot reveal">
+            <span class="b-kicker">Permisos por rol</span>
+            <h3>Cada uno ve lo suyo.</h3>
+            <p>El ingeniero no ve montos. La oficina consulta sin tocar costos.</p>
+            <div class="roles-chips" aria-hidden="true"><span>Dirección</span><span>Ingeniero</span><span>Oficina</span><span>Compras</span></div>
+          </article>
+          <article class="b-tile spot reveal">
+            <span class="b-kicker">Auditoría</span>
+            <h3>Cada cambio deja rastro.</h3>
+            <div class="audit" aria-hidden="true"><span><b>08:12</b> precio de jornal · aprobado</span><span><b>10:40</b> asistencia · ½ día</span><span><b>16:45</b> día cerrado · firmado</span></div>
+          </article>
+          <article class="b-tile spot reveal">
+            <span class="b-kicker">Respaldo diario</span>
+            <h3>Tu información, guardada todos los días.</h3>
+            <p>Conexión cifrada y copias automáticas.</p>
+          </article>
+          <article class="b-tile b-d spot reveal">
+            <span class="b-kicker">Avisos por correo</span>
+            <h3>A quien debe actuar, en el momento.</h3>
+            <div class="avisos" aria-hidden="true">
+              <div class="aviso"><span class="aviso-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/></svg></span><div><strong>Pedido #24 por aprobar</strong><span>Al dueño · lleva material sin partida</span></div></div>
+              <div class="aviso"><span class="aviso-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><strong>Entrega vence mañana</strong><span>A Compras · Casa 12</span></div></div>
+              <div class="aviso"><span class="aviso-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4.5 4.5L19 7"/></svg></span><div><strong>Precio de jornal aprobado</strong><span>Al ingeniero · Residencial Norte</span></div></div>
+            </div>
+            <span class="sample-badge" style="align-self: flex-start;">Datos de ejemplo</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="nivel-6" class="section-block" data-level="N+6.00" data-altitude="50">
+      <div class="container">
+        <div class="level-tag" data-level-tag>
+          <span class="datum-symbol">▽</span>
+          <span>N+6.00 · PARA QUIÉN</span>
+        </div>
+        <h2 class="section-title reveal">Dos formas de construir. Una sola plataforma.</h2>
+        <p class="section-lead reveal">Con personal propio por jornal o subcontratando cada partida: Groma Build se adapta a cómo trabaja tu empresa, y hasta usa tus palabras, maestro o subcontratista.</p>
+        <div class="audiencias">
+          <article class="aud-card spot reveal">
+            <span class="aud-letra">A</span>
+            <h3>Constructora con personal propio</h3>
+            <p>Brigadas por jornal y maestros que llevan su cuadrilla.</p>
+            <ul class="role-bullets">
+              <li>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 10.5 8 14.5 16 5.5"/></svg>
+                <span>Pase de lista con GPS, también sin señal</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 10.5 8 14.5 16 5.5"/></svg>
+                <span>Días y medias jornadas listos para la quincena</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 10.5 8 14.5 16 5.5"/></svg>
+                <span>Rendimiento por maestro y por partida</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 10.5 8 14.5 16 5.5"/></svg>
+                <span>Avance por partida y por casa, con fotos</span>
+              </li>
+            </ul>
+          </article>
+          <article class="aud-card aud-oscura spot reveal">
+            <span class="aud-letra">B</span>
+            <h3>Desarrollador que subcontrata</h3>
+            <p>Cada partida la ejecuta un subcontratista por un ajuste acordado.</p>
+            <ul class="role-bullets">
+              <li>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 10.5 8 14.5 16 5.5"/></svg>
+                <span>El ajuste por escrito: lo acordado, lo avanzado y lo pagado</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 10.5 8 14.5 16 5.5"/></svg>
+                <span>Adelantos que se descuentan solos en la cubicación</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 10.5 8 14.5 16 5.5"/></svg>
+                <span>Cronograma con ruta crítica contra el avance real</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 10.5 8 14.5 16 5.5"/></svg>
+                <span>Pedidos de materiales con aprobación y aviso a Compras</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+        <p class="aud-comun reveal">En los dos casos: planos, calidad, costos por obra y un panel de dirección con todas las obras.</p>
+      </div>
+    </section>
+
+    <section id="roles" class="section-block" aria-label="Roles en obra y oficina">
+      <div class="container">
+        <div class="level-tag">
+          <span class="datum-symbol">▽</span>
+          <span>ROLES EN OBRA Y OFICINA</span>
+        </div>
+
+        <h2 class="section-title reveal">Cada uno ve lo suyo.</h2>
+        <p class="section-lead reveal">
+          Permisos diseñados para la realidad de una constructora: el que está en el bloque reporta rápido y sin ver precios; el que firma los cheques controla cada peso.
+        </p>
+
+        <div class="roles-tabs" role="tablist" aria-label="Perfiles de usuario en Groma Build">
+          <button type="button" class="role-tab-btn" role="tab" aria-selected="true" aria-controls="panel-ingeniero" id="tab-ingeniero">Ingeniero</button>
+          <button type="button" class="role-tab-btn" role="tab" aria-selected="false" aria-controls="panel-direccion" id="tab-direccion">Dirección</button>
+          <button type="button" class="role-tab-btn" role="tab" aria-selected="false" aria-controls="panel-oficina" id="tab-oficina">Oficina</button>
+          <button type="button" class="role-tab-btn" role="tab" aria-selected="false" aria-controls="panel-compras" id="tab-compras">Compras</button>
+        </div>
+
+        <!-- Panel 1: Ingeniero -->
+        <div class="role-panel is-active" role="tabpanel" id="panel-ingeniero" aria-labelledby="tab-ingeniero">
+          <div class="role-copy">
+            <h3>Todo desde el celular en pleno sol, sin ver montos.</h3>
+            <p>El residente solo ve las partidas de su obra, su gente o sus subcontratistas y las cantidades físicas. Cero precios de partidas ni presupuestos en pantalla.</p>
+            <ul class="role-bullets">
+              <li>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 10.5 8 14.5 16 5.5"/></svg>
+                <span>Funciona sin internet en sótanos o solares aislados</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 10.5 8 14.5 16 5.5"/></svg>
+                <span>Avance por partida y casa, con fotos</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 10.5 8 14.5 16 5.5"/></svg>
+                <span>Solicitud de materiales en cantidades, sin precios</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mini-screen spot">
+            <div class="mini-screen-bar">
+              <div class="mini-screen-dots"><span></span><span></span><span></span></div>
+              <span>VISTA DEL INGENIERO</span>
+              <span class="sample-badge sample-badge-dark">Datos de ejemplo</span>
+            </div>
+            <div class="mini-screen-body">
+              <div class="ms-row">
+                <div>
+                  <span class="ms-label">Pañete interior · Torre B</span>
+                  <span class="ms-sub">Avance físico reportado hoy: 42 m²</span>
+                </div>
+                <span class="ms-tag tag-green">Al día</span>
+              </div>
+              <div class="ms-row">
+                <div>
+                  <span class="ms-label">Requisición #108 · Cemento gris</span>
+                  <span class="ms-sub">65 fundas · Partida P-09 (sin montos visibles)</span>
+                </div>
+                <span class="ms-tag tag-terra">Creada</span>
+              </div>
+              <div class="ms-row">
+                <div>
+                  <span class="ms-label">Brigada de empañete (6 obreros)</span>
+                  <span class="ms-sub">Asistencia cerrada a las 4:48 p. m.</span>
+                </div>
+                <span class="ms-tag tag-neutral">Cerrada</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Dirección -->
+        <div class="role-panel" role="tabpanel" id="panel-direccion" aria-labelledby="tab-direccion">
+          <div class="role-copy">
+            <h3>Todas las obras en una pantalla. Control total del costo.</h3>
+            <p>Compara el avance real contra lo pagado a maestros y subcontratistas. Detecta qué partida se atrasa en el cronograma y aprueba con un toque los pedidos que traen material sin partida.</p>
+            <ul class="role-bullets">
+              <li>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 10.5 8 14.5 16 5.5"/></svg>
+                <span>Panel con todas las obras, cubicaciones y costos</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 10.5 8 14.5 16 5.5"/></svg>
+                <span>Rendimiento real por maestro y cuadrilla</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 10.5 8 14.5 16 5.5"/></svg>
+                <span>Aprobación de precios, pedidos y cubicaciones desde el teléfono</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mini-screen spot">
+            <div class="mini-screen-bar">
+              <div class="mini-screen-dots"><span></span><span></span><span></span></div>
+              <span>TABLERO DE DIRECCIÓN</span>
+              <span class="sample-badge sample-badge-dark">Datos de ejemplo</span>
+            </div>
+            <div class="mini-screen-body">
+              <div class="ms-row">
+                <div>
+                  <span class="ms-label">Residencial Norte · Avance general</span>
+                  <span class="ms-sub">Presupuesto ejecutado: <strong class="count-up" data-target="85">85</strong>% · En margen</span>
+                </div>
+                <span class="ms-tag tag-green">85% físico</span>
+              </div>
+              <div class="ms-row">
+                <div>
+                  <span class="ms-label">Villas del Este · Rendimiento maestro</span>
+                  <span class="ms-sub">Colocación de bloques: 14.2 m² / hombre-día</span>
+                </div>
+                <span class="ms-tag tag-neutral">+8% meta</span>
+              </div>
+              <div class="ms-row">
+                <div>
+                  <span class="ms-label">Excedente de varilla ½" · Casa 08</span>
+                  <span class="ms-sub">Requiere autorización de gerencia</span>
+                </div>
+                <span class="ms-tag tag-terra">Por aprobar</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 3: Oficina -->
+        <div class="role-panel" role="tabpanel" id="panel-oficina" aria-labelledby="tab-oficina">
+          <div class="role-copy">
+            <h3>La quincena sale directa del registro diario.</h3>
+            <p>Se acabó pasar días digitando tarjetas de asistencia o discutiendo si un ayudante trabajó medio día el martes. La oficina consulta jornadas y novedades sin ver costos internos de obra.</p>
+            <ul class="role-bullets">
+              <li>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 10.5 8 14.5 16 5.5"/></svg>
+                <span>Días trabajados y medias jornadas por persona</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 10.5 8 14.5 16 5.5"/></svg>
+                <span>Reporte de quincena listo para imprimir</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 10.5 8 14.5 16 5.5"/></svg>
+                <span>Historial auditable con hora y ubicación GPS</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mini-screen spot">
+            <div class="mini-screen-bar">
+              <div class="mini-screen-dots"><span></span><span></span><span></span></div>
+              <span>CORTE QUINCENAL · RECURSOS HUMANOS</span>
+              <span class="sample-badge sample-badge-dark">Datos de ejemplo</span>
+            </div>
+            <div class="mini-screen-body">
+              <div class="ms-row">
+                <div>
+                  <span class="ms-label">Ramón Peña · Albañil</span>
+                  <span class="ms-sub">11 días trabajados en la quincena</span>
+                </div>
+                <span class="ms-tag tag-green">Validado</span>
+              </div>
+              <div class="ms-row">
+                <div>
+                  <span class="ms-label">Pedro Santos · Carpintero</span>
+                  <span class="ms-sub">10.5 jornadas (incluye ½ día del jueves)</span>
+                </div>
+                <span class="ms-tag tag-green">Validado</span>
+              </div>
+              <div class="ms-row">
+                <div>
+                  <span class="ms-label">Reporte consolidado de quincena</span>
+                  <span class="ms-sub">24 trabajadores activos · Sin pendientes</span>
+                </div>
+                <span class="ms-tag tag-neutral">Listo para pago</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 4: Compras -->
+        <div class="role-panel" role="tabpanel" id="panel-compras" aria-labelledby="tab-compras">
+          <div class="role-copy">
+            <h3>Pedidos claros por correo, ligados a obra y partida.</h3>
+            <p>Nada de notas de voz sueltas pidiendo material sin especificar para qué casa es. Compras recibe la requisición estructurada y actualiza su estatus en tiempo real.</p>
+            <ul class="role-bullets">
+              <li>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 10.5 8 14.5 16 5.5"/></svg>
+                <span>Aviso inmediato por correo, con obra y partida</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 10.5 8 14.5 16 5.5"/></svg>
+                <span>Flujo claro: por aprobar, en proceso y resuelto</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 10.5 8 14.5 16 5.5"/></svg>
+                <span>Cotizaciones y dudas dentro del mismo pedido</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mini-screen spot">
+            <div class="mini-screen-bar">
+              <div class="mini-screen-dots"><span></span><span></span><span></span></div>
+              <span>BANDEJA DE COMPRAS</span>
+              <span class="sample-badge sample-badge-dark">Datos de ejemplo</span>
+            </div>
+            <div class="mini-screen-body">
+              <div class="ms-row">
+                <div>
+                  <span class="ms-label">450 Bloques de 6" · Casa 12</span>
+                  <span class="ms-sub">Partida M-04 · Residencial Norte</span>
+                </div>
+                <span class="ms-tag tag-green">Resuelta</span>
+              </div>
+              <div class="ms-row">
+                <div>
+                  <span class="ms-label">18 m³ Arena lavada · Villas del Este</span>
+                  <span class="ms-sub">Partida P-02 · Despacho programado 2:00 p. m.</span>
+                </div>
+                <span class="ms-tag tag-neutral">En proceso</span>
+              </div>
+              <div class="ms-row">
+                <div>
+                  <span class="ms-label">Cerámica porcelanato · Casa 14</span>
+                  <span class="ms-sub">Cambio de especificación fuera de presupuesto</span>
+                </div>
+                <span class="ms-tag tag-terra">Por aprobar</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         6. PLANOS (▽ N+9.00, BANDA OSCURA + BLUEPRINT INTERACTIVO)
+         ====================================================================== -->
+    <section id="nivel-9" class="section-block section-dark" data-level="N+9.00" data-altitude="75">
+      <div class="container">
+        <div class="level-tag" data-level-tag>
+          <span class="datum-symbol">▽</span>
+          <span>N+9.00 · DOCUMENTACIÓN TÉCNICA</span>
+        </div>
+
+        <h2 class="section-title reveal">El plano vigente, en el bolsillo del que construye.</h2>
+        <p class="section-lead reveal">
+          Se acabó levantar un muro con una revisión vieja. Sube tus planos PDF y DXF, marca observaciones directo sobre la planta y evita demoliciones costosas.
+        </p>
+
+        <div class="blueprint-frame is-ready-to-draw reveal" id="blueprintFrame">
+          <div class="blueprint-topbar">
+            <div>
+              <span style="color: #82C3F5;">PLANO ARQ-04 · PLANTA DE DISTRIBUCIÓN TIPO</span>
+              <span style="margin-left: 10px; opacity: 0.65;">ESCALA 1:50</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="sample-badge sample-badge-dark">Datos de ejemplo</span>
+              <span class="bp-stamp-vigente">Rev. 2 · vigente</span>
+            </div>
+          </div>
+
+          <div class="blueprint-canvas-wrap">
+            <!-- Plano arquitectónico dibujado en SVG -->
+            <svg class="blueprint-svg" viewBox="0 0 840 380" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plano arquitectónico técnico con cota 9.60 metros e incidencia marcada en ducha">
+              <!-- Ejes estructurales -->
+              <g stroke="rgba(130, 195, 245, 0.35)" stroke-width="1" stroke-dasharray="6 6">
+                <line x1="140" y1="28" x2="140" y2="345"/>
+                <line x1="440" y1="28" x2="440" y2="345"/>
+                <line x1="700" y1="28" x2="700" y2="345"/>
+                <line x1="95" y1="75" x2="745" y2="75"/>
+                <line x1="95" y1="285" x2="745" y2="285"/>
+              </g>
+
+              <!-- Burbujas de ejes -->
+              <g font-family="JetBrains Mono, monospace" font-size="11" fill="#BCE0FD" text-anchor="middle">
+                <circle cx="140" cy="18" r="11" stroke="#56B4F9" stroke-width="1.2"/>
+                <text x="140" y="22">A</text>
+                <circle cx="440" cy="18" r="11" stroke="#56B4F9" stroke-width="1.2"/>
+                <text x="440" y="22">B</text>
+                <circle cx="700" cy="18" r="11" stroke="#56B4F9" stroke-width="1.2"/>
+                <text x="700" y="22">C</text>
+
+                <circle cx="80" cy="75" r="11" stroke="#56B4F9" stroke-width="1.2"/>
+                <text x="80" y="79">1</text>
+                <circle cx="80" cy="285" r="11" stroke="#56B4F9" stroke-width="1.2"/>
+                <text x="80" y="289">2</text>
+              </g>
+
+              <!-- Muros perimetrales gruesos que se dibujan -->
+              <path class="bp-draw" d="M140 75 H700 V285 H140 Z" stroke="#BCE0FD" stroke-width="3.5"/>
+              <path class="bp-draw" d="M148 83 H692 V277 H148 Z" stroke="#56B4F9" stroke-width="1.2"/>
+
+              <!-- Muros interiores y división de baño / ducha (Casa 14) -->
+              <path class="bp-draw" d="M440 75 V210 M440 245 V285" stroke="#BCE0FD" stroke-width="2.5"/>
+              <path class="bp-draw" d="M555 75 V185 H700" stroke="#BCE0FD" stroke-width="2.5"/>
+              <!-- Plato de ducha con desagüe en esquina superior derecha -->
+              <rect class="bp-draw" x="625" y="83" width="67" height="102" stroke="#56B4F9" stroke-width="1.4"/>
+              <line class="bp-draw" x1="625" y1="83" x2="692" y2="185" stroke="rgba(188,224,253,0.45)" stroke-width="1"/>
+              <line class="bp-draw" x1="692" y1="83" x2="625" y2="185" stroke="rgba(188,224,253,0.45)" stroke-width="1"/>
+              <circle cx="658" cy="134" r="4" stroke="#5FD0C0" stroke-width="1.4"/>
+
+              <!-- Arco de puerta -->
+              <path class="bp-draw" d="M440 210 A35 35 0 0 1 475 245 H440" stroke="#56B4F9" stroke-width="1.2"/>
+
+              <!-- Etiquetas arquitectónicas de ambientes -->
+              <g font-family="JetBrains Mono, monospace" font-size="11" fill="rgba(188, 224, 253, 0.85)">
+                <text x="225" y="175">ESTAR / COMEDOR</text>
+                <text x="225" y="192" font-size="9.5" fill="rgba(188, 224, 253, 0.55)">NPT +0.15 m</text>
+                <text x="465" y="140">HABITACIÓN 01</text>
+                <text x="568" y="110" font-size="9.5">BAÑO</text>
+                <text x="633" y="102" font-size="9" fill="#5FD0C0">DUCHA</text>
+              </g>
+
+              <!-- Cota principal 9.60 m -->
+              <g stroke="#5FD0C0" stroke-width="1.4">
+                <line x1="140" y1="322" x2="700" y2="322"/>
+                <line x1="140" y1="312" x2="140" y2="332"/>
+                <line x1="700" y1="312" x2="700" y2="332"/>
+                <!-- Ticks arquitectónicos a 45° -->
+                <line x1="135" y1="327" x2="145" y2="317"/>
+                <line x1="695" y1="327" x2="705" y2="317"/>
+              </g>
+              <rect x="382" y="311" width="76" height="22" fill="#0D2235"/>
+              <text x="420" y="326" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#5FD0C0" text-anchor="middle">9.60 m</text>
+            </svg>
+
+            <!-- Marca numerada interactiva -->
+            <button type="button" class="bp-pin-btn" id="bpPinBtn" aria-expanded="true" aria-controls="bpIssuePopover" title="Ver incidencia de calidad #01">
+              01
+            </button>
+
+            <!-- Nota técnica desplegada -->
+            <div class="bp-issue-popover" id="bpIssuePopover" role="status">
+              <div>
+                <span class="bp-issue-badge">Marca #01 · Bloqueo antes de acabado</span>
+                <p class="bp-issue-text">Incidencia de calidad: impermeabilizar la ducha antes de cerámica · Casa 14</p>
+              </div>
+              <button type="button" id="bpToggleNoteBtn" style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--terracotta-light); text-decoration: underline;">
+                Ocultar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SEGURIDAD VERIFICADA
+         ====================================================================== -->
+    <section id="seguridad" class="section-block" aria-label="Seguridad verificada">
+      <div class="container">
+        <div class="seg-grid">
+          <div class="reveal">
+            <a class="seg-sello" href="https://securityheaders.com/?q=gromabuild.com&amp;followRedirects=on" target="_blank" rel="noopener" aria-label="Calificación A+ en Security Headers. Ver el resultado del escaneo">
+              <span class="seg-nota-caja">
+                <span class="seg-nota-grande">A+</span>
+                <span class="seg-escudo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+              </span>
+              <span class="seg-quien">Security Headers · Snyk</span>
+              <span class="seg-fecha">ESCANEO PÚBLICO EN VIVO</span>
+              <span class="seg-encabezados" aria-hidden="true"><span>CSP</span><span>HSTS</span><span>X-Frame</span><span>Referrer</span><span>Permissions</span><span>nosniff</span></span>
+              <span class="seg-ver">Ver el resultado ↗</span>
+            </a>
+          </div>
+          <div>
+            <span class="b-kicker">Seguridad verificada</span>
+            <h2 class="section-title reveal" style="margin-top: 8px;">Tu información, protegida y comprobable.</h2>
+            <p class="section-lead reveal">No hace falta creernos: un escáner público califica la seguridad de Groma Build y cualquiera puede revisar el resultado.</p>
+            <ul class="seg-lista">
+              <li><span class="seg-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><div><strong>Conexión cifrada</strong><span>Todo viaja por HTTPS con TLS 1.3; el navegador nunca entra sin cifrado.</span></div></li>
+              <li><span class="seg-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span><div><strong>Infraestructura certificada</strong><span>Alojada en Supabase y Vercel, con certificación ISO 27001 y SOC 2 Tipo 2.</span></div></li>
+              <li><span class="seg-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span><div><strong>Respaldo diario</strong><span>Copia automática de la base de datos todos los días.</span></div></li>
+              <li><span class="seg-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.5 3-6 7-6"/><path d="M19 13v-1.5a2.5 2.5 0 0 0-5 0V13"/><rect x="13" y="13" width="7" height="6" rx="1.5"/></svg></span><div><strong>Cada quien ve lo suyo</strong><span>Permisos por rol y registro de cada cambio: quién, qué y cuándo.</span></div></li>
+            </ul>
+            <p class="seg-letra-chica">Las certificaciones ISO 27001 y SOC 2 Tipo 2 son de los proveedores de infraestructura (Supabase y Vercel). La calificación A+ corresponde al escaneo público de gromabuild.com, que usa los mismos encabezados de seguridad que la plataforma.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         7. COTIZACIÓN (▽ N+12.00 · AZOTEA)
+         ====================================================================== -->
+    <section id="nivel-12" class="section-block" data-level="N+12.00" data-altitude="100">
+      <div class="container">
+        <div class="level-tag" data-level-tag>
+          <span class="datum-symbol">▽</span>
+          <span>N+12.00 · AZOTEA</span>
+        </div>
+
+        <div class="quote-grid">
+          <div>
+            <h2 class="section-title reveal">Un precio a la medida de tu empresa.</h2>
+            <p class="section-lead" style="margin-bottom: 28px;">
+              Cotizamos según la cantidad de obras que manejas al mismo tiempo, sin cobrarte por cada persona que sumes.
+            </p>
+
+            <ul class="included-list">
+              <li>
+                <div class="included-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="3"/><circle cx="14" cy="8" r="2.5"/><path d="M2 16c0-2.5 2.2-4 5-4s5 1.5 5 4"/><path d="M12 16c0-1.8 1.4-3 3.2-3 1.6 0 2.8 1 2.8 3"/></svg>
+                </div>
+                <div>
+                  <strong>Usuarios ilimitados</strong>
+                  <span>Ingenieros residentes, coordinación, oficina, compras y socios, sin licencias por cabeza.</span>
+                </div>
+              </li>
+              <li>
+                <div class="included-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/></svg>
+                </div>
+                <div>
+                  <strong>Todos los módulos incluidos</strong>
+                  <span>Avance, cronograma, pedidos, subcontratistas, cubicaciones, planos, calidad, costos y asistencia con GPS.</span>
+                </div>
+              </li>
+              <li>
+                <div class="included-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15L15 4"/><path d="M10 4h5v5"/><rect x="3" y="11" width="6" height="6" rx="1"/></svg>
+                </div>
+                <div>
+                  <strong>Puesta en marcha acompañada</strong>
+                  <span>Cargamos tus obras, partidas y subcontratistas, y capacitamos a tu equipo en campo.</span>
+                </div>
+              </li>
+              <li>
+                <div class="included-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" transform="scale(0.83)"/></svg>
+                </div>
+                <div>
+                  <strong>Soporte directo por WhatsApp y respaldo diario</strong>
+                  <span>Te atendemos por WhatsApp y tu información se respalda todos los días.</span>
+                </div>
+              </li>
+            </ul>
+
+            <div class="direct-contact-box">
+              <div class="direct-contact-row">
+                <span class="label">WhatsApp directo:</span>
+                <a href="https://wa.me/18097294930?text=Hola%2C%20quiero%20ver%20una%20demo%20de%20Groma%20Build%20para%20mi%20empresa." target="_blank" rel="noopener" style="color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px;">809-729-4930</a>
+              </div>
+              <div class="direct-contact-row">
+                <span class="label">Correo comercial:</span>
+                <a href="mailto:solerchalas@gmail.com?subject=Demo%20de%20Groma%20Build" style="color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; word-break: break-all;">solerchalas@gmail.com</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Formulario oscuro: arma el mensaje y abre WhatsApp -->
+          <div class="dark-form-card spot">
+            <h3>Mira tu obra en Groma Build</h3>
+            <p class="form-sub">Te mostramos la plataforma con una obra de ejemplo y te enviamos la cotización. Al enviar se abre WhatsApp con tu mensaje listo.</p>
+
+            <form id="demoQuoteForm" novalidate>
+              <div class="form-group">
+                <label for="leadName">Tu nombre</label>
+                <input type="text" id="leadName" name="name" class="form-input" placeholder="Ej. Ing. Marcos Castillo" required>
+              </div>
+
+              <div class="form-group">
+                <label for="leadCompany">Empresa</label>
+                <input type="text" id="leadCompany" name="company" class="form-input" placeholder="Ej. Constructora Del Este SRL" required>
+              </div>
+
+              <div class="form-group">
+                <label for="leadPhone">Teléfono o WhatsApp</label>
+                <input type="tel" id="leadPhone" name="phone" class="form-input" placeholder="Ej. 809-555-0148" required>
+              </div>
+
+              <div class="form-group">
+                <label>Obras activas a la vez</label>
+                <div class="works-radio-grid">
+                  <label class="work-option">
+                    <input type="radio" name="worksCount" value="1 o 2" checked>
+                    <span>1 o 2</span>
+                  </label>
+                  <label class="work-option">
+                    <input type="radio" name="worksCount" value="de 3 a 6">
+                    <span>de 3 a 6</span>
+                  </label>
+                  <label class="work-option">
+                    <input type="radio" name="worksCount" value="más de 6">
+                    <span>más de 6</span>
+                  </label>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-terracotta" style="width: 100%; margin-top: 6px;">
+                <span>Pedir demo por WhatsApp</span>
+                <svg class="icon-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="4" y1="10" x2="16" y2="10"/>
+                  <polyline points="11 5 16 10 11 15"/>
+                </svg>
+              </button>
+
+              <div class="form-feedback" id="formFeedback" role="alert"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       8. PIE DE PÁGINA
+       ======================================================================== -->
+  <footer class="site-footer container">
+    <div>Groma Build · Punta Cana, República Dominicana · © 2026.</div>
+    <div>Hecho para obra civil y residencial · <a class="pie-seguro" href="#seguridad"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Seguridad A+</a></div>
+  </footer>
+
+  <!-- ========================================================================
+       9. BOTÓN FLOTANTE VERDE DE WHATSAPP
+       ======================================================================== -->
+  <a href="https://wa.me/18097294930?text=Hola%2C%20quiero%20ver%20una%20demo%20de%20Groma%20Build%20para%20mi%20empresa." target="_blank" rel="noopener" class="whatsapp-fab" aria-label="Escribir por WhatsApp a Groma Build">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+    </svg>
+    <span>WhatsApp</span>
+  </a>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
