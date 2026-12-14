@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo · Equipos y conduces · Groma Build</title>
+<meta name="description" content="Demostración interactiva: el operador marca las horas del equipo desde su celular, el encargado revisa, el supervisor del cliente firma el conduce y las horas del mes quedan listas para facturar.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#163A6A">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/icono-192.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Demo · Equipos y conduces · Groma Build">
+<meta property="og:description" content="Horas de equipos marcadas por el operador, conduce firmado por el cliente y resumen del mes para facturar. Demostración con datos de ejemplo.">
+<meta property="og:url" content="https://www.gromabuild.com/demo-equipos">
+<meta property="og:image" content="https://www.gromabuild.com/img/compartir.jpg">
+<meta property="og:locale" content="es_DO">
+<link rel="preload" href="/fuentes/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fuentes/inter-800.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url('/fuentes/inter-400.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url('/fuentes/inter-500.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url('/fuentes/inter-600.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url('/fuentes/inter-700.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:800;font-display:swap;src:url('/fuentes/inter-800.woff2') format('woff2')}
+@font-face{font-family:'Caveat';font-style:normal;font-weight:700;font-display:swap;src:url('/fuentes/caveat-700.woff2') format('woff2')}
+:root{color-scheme:light;--navy:#163A6A;--navy2:#1F4E8C;--teal:#2E9E8F;--teal2:#5FD0C0;--ink:#0F1F33;--muted:#53627A;--line:#D9E1EA;--bg:#EEF2F6;--card:#FFFFFF;--amber:#B7791F;--red:#C0392B;--green:#2F7D4F}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+</style>
+</head>
+<body>
+
+<!-- ================= ENCABEZADO ================= -->
+<style>
+header{background:var(--navy);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;padding-top:18px;padding-bottom:18px}
+.marca{color:inherit;text-decoration:none;display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.01em}
+.marca small{display:block;font-weight:500;font-size:13px;color:#BFD3EA;letter-spacing:0}
+.reloj{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:12px;padding:8px 10px}
+.reloj b{font-size:22px;font-variant-numeric:tabular-nums;min-width:92px;text-align:center}
+.reloj span{font-size:13px;color:#BFD3EA}
+.reloj button{border:0;border-radius:9px;background:rgba(255,255,255,.14);color:#fff;padding:9px 12px;font-size:14px;font-weight:600;min-height:40px}
+.reloj button.on{background:var(--teal);color:#06231F}
+nav.pasos{background:#0F2A4D}
+nav.pasos .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+nav.pasos button{flex:none;border:0;border-radius:10px;background:transparent;color:#C9D8EA;padding:10px 14px;font-weight:600;font-size:15px;min-height:44px}
+nav.pasos button[aria-selected=true]{background:#fff;color:var(--navy)}
+nav.pasos button i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.15);font-size:12px;margin-right:6px}
+nav.pasos button[aria-selected=true] i{background:var(--teal);color:#fff}
+.nota{font-size:13px;color:var(--muted);margin:14px 0 0}
+</style>
+<header>
+  <div class="wrap">
+    <a class="marca" href="/" title="Ir a gromabuild.com">
+      <svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><line x1="50" y1="26" x2="50" y2="95" stroke="#fff" stroke-width="9.6" stroke-linecap="round"/><line x1="81.13" y1="33.85" x2="81.13" y2="65.85" stroke="#5FD0C0" stroke-width="3.4" stroke-linecap="round"/><circle cx="81.13" cy="70.81" r="6.82" fill="#5FD0C0"/><line x1="18.87" y1="18.15" x2="18.87" y2="50.15" stroke="#5FD0C0" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.87" cy="55.11" r="6.82" fill="#5FD0C0"/><line x1="81.13" y1="33.85" x2="18.87" y2="18.15" stroke="#fff" stroke-width="9.3" stroke-linecap="round"/><line x1="28.2" y1="37.21" x2="71.8" y2="14.79" stroke="#fff" stroke-width="9.3" stroke-linecap="round"/><circle cx="50" cy="26" r="8.06" fill="#fff"/></svg>
+      <div>Equipos y conduces<small>Groma Build · módulo en diseño · datos de ejemplo</small></div>
+    </a>
+    <div class="reloj" aria-label="Reloj de la demo">
+      <span>Hora de la demo</span><b id="hora">7:55 a. m.</b>
+      <button id="velNormal" type="button" class="on" title="Cada segundo real avanza un minuto">1 s = 1 min</button>
+      <button id="velRapida" type="button" title="Cada segundo real avanza diez minutos">1 s = 10 min</button>
+      <button id="masHora" type="button">+1 hora</button>
+    </div>
+  </div>
+  <nav class="pasos" aria-label="Partes de la demo">
+    <div class="wrap" role="tablist">
+      <button role="tab" id="t-operador" aria-selected="true" data-v="operador"><i>1</i>Operador</button>
+      <button role="tab" id="t-encargado" aria-selected="false" data-v="encargado"><i>2</i>Encargado</button>
+      <button role="tab" id="t-supervisor" aria-selected="false" data-v="supervisor"><i>3</i>Supervisor del cliente</button>
+      <button role="tab" id="t-papel" aria-selected="false" data-v="papel"><i>4</i>Escanear papel</button>
+      <button role="tab" id="t-mes" aria-selected="false" data-v="mes"><i>5</i>Resumen del mes</button>
+    </div>
+  </nav>
+</header>
+
+<!-- ================= 1 · OPERADOR ================= -->
+<style>
+main{padding:28px 0 56px}
+.vista{display:none}.vista.on{display:block}
+.dos{display:grid;gap:28px;align-items:start}
+@media(min-width:900px){.dos{grid-template-columns:400px minmax(0,1fr)}}
+h1,h2{font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:0 0 10px}
+h1{font-size:clamp(28px,3.6vw,40px)}
+h2{font-size:clamp(22px,2.6vw,30px)}
+.lead{color:var(--muted);max-width:62ch;margin:0 0 18px}
+.tel{background:#0B1626;border-radius:44px;padding:12px;box-shadow:0 30px 60px -26px rgba(15,31,51,.55);max-width:400px;margin:0 auto}
+.pant{background:#F7F9FC;border-radius:34px;min-height:640px;overflow:hidden;display:flex;flex-direction:column}
+.barra{display:flex;justify-content:space-between;align-items:center;padding:14px 22px 6px;font-size:13px;font-weight:600;color:#33425A}
+.appcab{background:var(--navy);color:#fff;padding:14px 18px}
+.appcab small{display:block;color:#BFD3EA;font-size:13px}
+.appcab b{font-size:18px}
+.appcuerpo{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.qrs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.qr{border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 8px;text-align:center;font-size:12.5px;font-weight:600;color:#33425A}
+.qr svg{width:100%;height:auto;display:block;margin-bottom:6px}
+.qr:hover{border-color:var(--teal)}
+.qr[disabled]{opacity:.45;cursor:not-allowed}
+.eq{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.eq b{font-size:17px}
+.eq .gps{display:flex;gap:6px;align-items:center;color:var(--green);font-size:13.5px;font-weight:600;margin-top:6px}
+.btn{border:0;border-radius:14px;padding:14px 16px;font-weight:700;font-size:16px;min-height:52px;width:100%}
+.btn.pri{background:var(--teal);color:#fff}
+.btn.osc{background:var(--navy);color:#fff}
+.btn.sec{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btn.rojo{background:#fff;border:1.5px solid #E7B4AE;color:var(--red)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.crono{text-align:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+.crono small{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.crono b{display:block;font-size:46px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+.estado{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700}
+.est-trab{background:#E3F4F1;color:#1C6E63}.est-pausa{background:#FDF1DC;color:#8A5A12}.est-fin{background:#E6ECF5;color:var(--navy)}.est-firm{background:#E2F1E7;color:var(--green)}
+textarea,input[type=text],input[type=number],select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:16px;background:#fff}
+label{font-size:13.5px;font-weight:600;color:#33425A}
+.ok{background:#E2F1E7;color:var(--green);border-radius:14px;padding:12px 14px;font-weight:600;font-size:14.5px}
+.res{width:100%;border-collapse:collapse;font-size:14.5px}
+.res td{padding:6px 2px;border-bottom:1px solid var(--line)}
+.res td:last-child{text-align:right;font-weight:700}
+.explica ol{margin:0;padding-left:20px;color:#33425A}
+.explica li{margin:0 0 10px}
+.explica b{color:var(--ink)}
+</style>
+<main class="wrap">
+<section class="vista on" id="v-operador" role="tabpanel" aria-labelledby="t-operador">
+  <div class="dos">
+    <div class="tel"><div class="pant">
+      <div class="barra"><span id="horaTel">7:55</span><span>5G ▮▮▮</span></div>
+      <div class="appcab"><small>Operador</small><b>Juan Pérez</b></div>
+      <div class="appcuerpo" id="opCuerpo"></div>
+    </div></div>
+    <div class="explica">
+      <h1>El operador marca sus horas desde su celular</h1>
+      <p class="lead">Sin horómetro, la marca que hace el operador en el momento es el dato que vale. Toca un código QR para simular que escanea el pegado en su equipo, inicia la jornada y usa las pausas.</p>
+      <ol>
+        <li><b>Escanea el QR del equipo.</b> Así queda probado que estaba en esa máquina, y nadie escribe la placa a mano.</li>
+        <li><b>Inicia, pausa y termina.</b> Cada marca guarda la hora y la ubicación, también sin señal; sube cuando haya conexión.</li>
+        <li><b>Las pausas no se cobran.</b> Almuerzo, avería o espera de combustible quedan registradas con su motivo.</li>
+        <li><b>Al terminar escribe qué hizo.</b> Las horas a cobrar ya están calculadas y le llegan al encargado.</li>
+      </ol>
+      <p class="nota">Usa los botones del reloj, arriba, para que pase el tiempo más rápido.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 · ENCARGADO ================= -->
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:18px}
+.panel h3{margin:0 0 12px;font-size:18px;font-weight:800}
+.tabla{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:14.5px}
+table.t th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:700;padding:8px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+table.t td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini{border:0;background:#EEF3F9;color:var(--navy);border-radius:9px;padding:8px 10px;font-weight:700;font-size:13.5px;min-height:38px;margin:2px 4px 2px 0}
+.mini.teal{background:var(--teal);color:#fff}
+.sub{font-size:12.5px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi small{display:block;color:var(--muted);font-weight:600;font-size:13px}
+.kpi b{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.ajuste{background:#F7F9FC;border:1px dashed #B9C6D6;border-radius:14px;padding:14px;margin-top:10px;display:grid;gap:10px}
+.ajuste .fila{display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px}
+@media(max-width:600px){.ajuste .fila{grid-template-columns:1fr}}
+.audit{font-size:12.5px;color:#8A5A12;margin-top:4px;max-width:200px;white-space:normal;text-align:left}
+table.t td.acc{min-width:120px}
+table.t td.acc .mini{display:block;width:100%;margin:0 0 6px}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8.5em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--muted);font-size:12.5px;font-weight:700}.stack td:empty{display:none}}
+</style>
+<section class="vista" id="v-encargado" role="tabpanel" aria-labelledby="t-encargado">
+  <h1>El encargado ve todos los equipos en vivo</h1>
+  <p class="lead">Cada jornada aparece en el momento en que el operador la inicia. Si hay que corregir algo, el ajuste exige un motivo y queda registrado.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="panel">
+    <h3>Jornadas</h3>
+    <div class="tabla"><table class="t stack" id="tJornadas"><thead><tr><th>Equipo</th><th>Operador</th><th>Fecha</th><th>Inicio</th><th>Fin</th><th>Pausas</th><th>Horas a cobrar</th><th>Estado</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div id="cajaAjuste"></div>
+  </div>
+</section>
+
+<!-- ================= 3 · SUPERVISOR ================= -->
+<style>
+.papel{background:#fff;border:1px solid #C9D2DE;border-radius:6px;padding:22px;max-width:620px;box-shadow:0 18px 40px -24px rgba(15,31,51,.35);position:relative}
+.papel h4{margin:0;background:#1E2A38;color:#fff;text-align:center;font-size:15px;letter-spacing:.02em;padding:8px;font-weight:800}
+.papel .lin{display:flex;gap:8px;align-items:baseline;margin:12px 0 0;font-size:14.5px}
+.papel .lin b{white-space:nowrap}
+.papel .val{flex:1;border-bottom:1.5px solid #1E2A38;padding:0 4px 2px;font-weight:600;color:#123}
+.papel table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14.5px}
+.papel th{background:#1E2A38;color:#fff;padding:7px;font-size:13px}
+.papel td{border:1.5px solid #1E2A38;padding:8px;text-align:center;height:36px;font-variant-numeric:tabular-nums}
+.papel .firmas{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px;text-align:center;font-size:13px;font-weight:700}
+.papel .trazo{border-bottom:1.5px solid #1E2A38;min-height:64px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px}
+.papel .trazo img{max-height:62px;max-width:100%;display:block}
+.papel .cap{padding-top:4px}
+.papel .pie{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:16px;font-size:12px;color:var(--muted)}
+.papel .folio{color:#B3261E;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.sello{flex:none;transform:rotate(-6deg);border:3px solid var(--green);color:var(--green);border-radius:10px;padding:6px 12px;font-weight:800;font-size:14px;background:rgba(255,255,255,.85);text-align:center;line-height:1.25}
+.firmaCaja{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px}
+canvas#pad{width:100%;height:170px;border:1.5px dashed #9FB0C4;border-radius:12px;background:#FBFCFE;touch-action:none}
+.sup{display:grid;gap:24px;align-items:start}
+@media(min-width:1000px){.sup{grid-template-columns:minmax(0,1fr) 360px}}
+.selj{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.selj button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;min-height:44px}
+.selj button[aria-pressed=true]{border-color:var(--teal);background:#E3F4F1}
+</style>
+<section class="vista" id="v-supervisor" role="tabpanel" aria-labelledby="t-supervisor">
+  <h1>El conduce sale lleno, en el formato del cliente</h1>
+  <p class="lead">Es la réplica del reporte diario que exige el cliente, lleno con las marcas del operador. El supervisor firma con el dedo en el teléfono y el conduce queda sellado: ya no se puede cambiar.</p>
+  <div class="selj" id="selJornada"></div>
+  <div class="sup">
+    <div id="conduce"></div>
+    <div class="firmaCaja" id="firmaCaja">
+      <b>Firma del supervisor del cliente</b>
+      <label for="supNombre">Nombre</label>
+      <input type="text" id="supNombre" value="Pedro Gómez" autocomplete="off">
+      <canvas id="pad" aria-label="Área para firmar con el dedo o el mouse"></canvas>
+      <div class="grid2">
+        <button class="btn sec" id="borrarFirma" type="button">Borrar</button>
+        <button class="btn pri" id="firmar" type="button">Firmar y validar</button>
+      </div>
+      <button class="btn sec" id="enlace" type="button">O enviarle un enlace para firmar a distancia</button>
+      <div id="firmaMsg"></div>
+    </div>
+  </div>
+  <p class="nota">En la app real el conduce también se imprime o se envía en PDF por correo o WhatsApp. El código QR del pie sirve para comprobar que es auténtico.</p>
+</section>
+
+<!-- ================= 4 · ESCANEAR PAPEL ================= -->
+<style>
+.escaneo{display:grid;gap:24px;align-items:start}
+@media(min-width:900px){.escaneo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.foto{position:relative;transform:rotate(-1.2deg)}
+.foto .papel{font-family:Inter,sans-serif}
+.mano{font-family:Caveat,"Comic Sans MS",cursive;font-size:24px;font-weight:700;color:#1F3F94;line-height:1}
+.barrido{position:absolute;left:0;right:0;height:46px;background:linear-gradient(180deg,rgba(46,158,143,0),rgba(46,158,143,.35),rgba(46,158,143,0));top:0;display:none}
+.barrido.on{display:block;animation:bar 1.6s ease-in-out 1}
+@keyframes bar{from{top:0}to{top:calc(100% - 46px)}}
+.leido{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.conf{font-size:12px;color:var(--muted)}
+.alerta{border-radius:14px;padding:14px;font-weight:600;margin-top:12px}
+.alerta.mal{background:#FCEAE7;color:#8E2A1F}
+.alerta.bien{background:#E2F1E7;color:var(--green)}
+</style>
+<section class="vista" id="v-papel" role="tabpanel" aria-labelledby="t-papel">
+  <h1>El papel firmado se escanea y se compara</h1>
+  <p class="lead">Mientras el cliente siga con su talonario, el encargado le toma foto al reporte firmado. La app lee los datos, los adjunta y avisa si no cuadran con las marcas del operador.</p>
+  <div class="selj" id="selPapel"></div>
+  <div class="escaneo">
+    <div class="foto"><div id="fotoPapel"></div><div class="barrido" id="barrido"></div></div>
+    <div class="leido" id="leido"></div>
+  </div>
+  <p class="nota">Simulación: en la app real, la foto la lee una inteligencia artificial y la persona confirma o corrige antes de guardar.</p>
+</section>
+
+<!-- ================= 5 · RESUMEN DEL MES ================= -->
+<style>
+.mesTop{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-bottom:6px}
+.mesTop .campo{width:220px}
+.barras{display:grid;gap:10px;margin-top:6px}
+.barra2{display:grid;grid-template-columns:170px minmax(0,1fr) 110px;gap:10px;align-items:center;font-size:14.5px}
+.barra2 .tr{background:#E3E9F0;border-radius:8px;height:22px;overflow:hidden}
+.barra2 .tr div{height:100%;background:var(--teal);border-radius:8px}
+.barra2 b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.barra2{grid-template-columns:110px minmax(0,1fr) 80px;font-size:13.5px}}
+</style>
+<section class="vista" id="v-mes" role="tabpanel" aria-labelledby="t-mes">
+  <h1>Las horas del mes, listas para facturar</h1>
+  <p class="lead">Las jornadas firmadas se suman por equipo y por cliente. Es el soporte de la factura; la factura sigue saliendo por su sistema fiscal.</p>
+  <div class="mesTop">
+    <div class="campo"><label for="minimo">Horas mínimas por día</label><input type="number" id="minimo" min="0" max="12" step="0.5" value="0"></div>
+    <p class="sub" style="margin:0 0 10px">Cuando definan un mínimo, la app lo aplica sola a cada día trabajado.</p>
+  </div>
+  <div class="kpis" id="kpisMes"></div>
+  <div class="panel"><h3>Horas a cobrar por equipo</h3><div class="barras" id="barras"></div></div>
+  <div class="panel"><h3>Detalle</h3><div class="tabla"><table class="t stack" id="tMes"><thead><tr><th>Equipo</th><th>Cliente</th><th>Días</th><th>Horas</th><th>Tarifa por hora</th><th>Total</th></tr></thead><tbody></tbody></table></div></div>
+  <p class="nota">Datos de ejemplo de los últimos 30 días: equipos, operadores, tarifas y horas son inventados para la demo.</p>
+</section>
+</main>
+
+<style>
+footer.pie{background:var(--navy);color:#C9D8EA;font-size:15px}
+footer.pie .wrap{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;padding-top:26px;padding-bottom:26px}
+footer.pie b{color:#fff}
+footer.pie a{color:#fff;font-weight:700}
+footer.pie .cta{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;border-radius:12px;padding:12px 18px;min-height:44px}
+</style>
+<footer class="pie">
+  <div class="wrap">
+    <span><b>Módulo en diseño.</b> Esta demo muestra cómo funcionaría; todos los datos son de ejemplo. <a href="/">Conoce Groma Build</a></span>
+    <a class="cta" href="https://wa.me/18097294930?text=Hola%2C%20vi%20la%20demo%20de%20equipos%20y%20conduces%20de%20Groma%20Build%20y%20quiero%20saber%20m%C3%A1s." target="_blank" rel="noopener">Quiero verla con mis equipos</a>
+  </div>
+</footer>
+
+<script src="/demo-equipos/demo.js" defer></script>
+</body>
+</html>
