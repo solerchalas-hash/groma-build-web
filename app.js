@@ -390,7 +390,26 @@
             return;
           }
 
-          // Arma el mensaje y abre WhatsApp: no hace falta servidor ni base de datos
+          // Aviso por correo a demo@gromabuild.com. No se espera la respuesta:
+          // WhatsApp se abre al instante y, si el correo falla, todo sigue igual.
+          const trampa = document.getElementById('leadWeb');
+          try {
+            fetch('/api/solicitud-demo', {
+              method: 'POST',
+              keepalive: true,
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                nombre: name,
+                empresa: company,
+                telefono: phone,
+                obras: works,
+                pagina: window.location.href,
+                sitio_web: trampa ? trampa.value : ''
+              })
+            }).catch(function () { /* sin conexión: queda WhatsApp */ });
+          } catch (err) { /* navegador sin fetch: queda WhatsApp */ }
+
+          // Arma el mensaje y abre WhatsApp
           const mensaje =
             'Hola, soy ' + name + ' de ' + company + '. Quiero ver una demo de Groma Build. ' +
             'Manejamos ' + works + ' obras a la vez. Mi teléfono: ' + phone + '.';
