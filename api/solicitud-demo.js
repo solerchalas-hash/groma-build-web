@@ -23,6 +23,7 @@ const origenValido = (o) => !o || ORIGENES.includes(o) || /^https:\/\/[a-z0-9-]+
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 const limpiar = (s, max) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max)
+const correoValido = (c) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c)
 
 // 809/829/849 + 7 dígitos → enlace de WhatsApp con el código del país
 function enlaceWhatsApp(tel) {
@@ -31,7 +32,7 @@ function enlaceWhatsApp(tel) {
   return d.length >= 10 ? `https://wa.me/${d}` : null
 }
 
-function correoHtml({ nombre, empresa, telefono, obras, pagina, fecha }) {
+function correoHtml({ nombre, empresa, correo, telefono, obras, pagina, fecha }) {
   const wa = enlaceWhatsApp(telefono)
   const fila = (k, v) => `<tr><td style="padding:8px 0;color:#5B6B7A;font-size:13px;width:150px;vertical-align:top">${k}</td>
     <td style="padding:8px 0;color:#14202B;font-size:15px;font-weight:600">${v}</td></tr>`
@@ -41,11 +42,12 @@ function correoHtml({ nombre, empresa, telefono, obras, pagina, fecha }) {
     <tr><td style="background:${AZUL};padding:18px 24px;color:#FFFFFF;font-size:15px;font-weight:700;letter-spacing:1px">GROMA BUILD · SOLICITUD DE DEMO</td></tr>
     <tr><td style="padding:24px 24px 6px">
       <div style="font-size:20px;font-weight:700;color:${AZUL};margin-bottom:6px">${esc(empresa || nombre)} quiere ver Groma Build</div>
-      <div style="font-size:14px;color:#3F4E5C;line-height:1.5">Llegó una solicitud desde el formulario de la web. La persona también abrió WhatsApp con su mensaje.</div>
+      <div style="font-size:14px;color:#3F4E5C;line-height:1.5">Llegó una solicitud desde el formulario de la web. La persona también abrió WhatsApp con su mensaje. <b>Si respondes este correo, le llega directo a ella.</b></div>
     </td></tr>
     <tr><td style="padding:10px 24px"><table role="presentation" width="100%" style="border-top:1px solid #E1E7ED;padding-top:6px">
       ${fila('Nombre', esc(nombre))}
       ${fila('Empresa', esc(empresa) || '—')}
+      ${fila('Correo', `<a href="mailto:${esc(correo)}" style="color:${AZUL}">${esc(correo)}</a>`)}
       ${fila('Teléfono', esc(telefono))}
       ${fila('Obras activas', esc(obras) || '—')}
       ${fila('Recibida', esc(fecha))}
@@ -75,19 +77,21 @@ module.exports = async (req, res) => {
   const datos = {
     nombre: limpiar(b.nombre, 80),
     empresa: limpiar(b.empresa, 100),
+    correo: limpiar(b.correo, 120).toLowerCase(),
     telefono: limpiar(b.telefono, 30),
     obras: limpiar(b.obras, 30),
     pagina: limpiar(b.pagina, 200),
     fecha: new Intl.DateTimeFormat('es-DO', { timeZone: 'America/Santo_Domingo', dateStyle: 'full', timeStyle: 'short' }).format(new Date()),
   }
-  if (!datos.nombre || datos.telefono.replace(/\D/g, '').length < 7) {
-    return res.status(400).json({ ok: false, error: 'Faltan el nombre o el teléfono' })
+  if (!datos.nombre || !correoValido(datos.correo) || datos.telefono.replace(/\D/g, '').length < 7) {
+    return res.status(400).json({ ok: false, error: 'Faltan el nombre, el correo o el teléfono' })
   }
 
   const texto = [
     `Nueva solicitud de demo desde gromabuild.com`,
     `Nombre: ${datos.nombre}`,
     `Empresa: ${datos.empresa || '—'}`,
+    `Correo: ${datos.correo}`,
     `Teléfono: ${datos.telefono}`,
     `Obras activas: ${datos.obras || '—'}`,
     `Recibida: ${datos.fecha}`,
@@ -100,6 +104,7 @@ module.exports = async (req, res) => {
       body: JSON.stringify({
         from: DESDE,
         to: [PARA],
+        reply_to: datos.correo,
         subject: `Nueva solicitud de demo: ${datos.empresa || datos.nombre}`,
         html: correoHtml(datos),
         text: texto,

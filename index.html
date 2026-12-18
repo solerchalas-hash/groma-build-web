@@ -3308,7 +3308,7 @@
           <!-- Formulario oscuro: arma el mensaje y abre WhatsApp -->
           <div class="dark-form-card spot">
             <h3>Mira tu obra en Groma Build</h3>
-            <p class="form-sub">Te mostramos la plataforma con una obra de ejemplo y te enviamos la cotización. Al enviar se abre WhatsApp con tu mensaje listo.</p>
+            <p class="form-sub">Te mostramos la plataforma con una obra de ejemplo y te enviamos la cotización por correo. Al enviar se abre WhatsApp con tu mensaje listo.</p>
 
             <form id="demoQuoteForm" novalidate>
               <!-- Trampa para robots: oculta para las personas; si llega llena, no se envía el correo -->
@@ -3325,6 +3325,11 @@
               <div class="form-group">
                 <label for="leadCompany">Empresa</label>
                 <input type="text" id="leadCompany" name="company" class="form-input" placeholder="Ej. Constructora Del Este SRL" required>
+              </div>
+
+              <div class="form-group">
+                <label for="leadEmail">Correo electrónico</label>
+                <input type="email" id="leadEmail" name="email" class="form-input" placeholder="Ej. marcos@constructoradeleste.com" autocomplete="email" required>
               </div>
 
               <div class="form-group">

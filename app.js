@@ -380,13 +380,19 @@
 
           const name = document.getElementById('leadName').value.trim();
           const company = document.getElementById('leadCompany').value.trim();
+          const email = document.getElementById('leadEmail').value.trim();
           const phone = document.getElementById('leadPhone').value.trim();
           const worksInput = demoQuoteForm.querySelector('input[name="worksCount"]:checked');
           const works = worksInput ? worksInput.value : '1 o 2';
 
-          if (!name || !company || !phone) {
+          if (!name || !company || !email || !phone) {
             formFeedback.className = 'form-feedback is-error';
-            formFeedback.textContent = 'Por favor completa tu nombre, tu empresa y tu teléfono o WhatsApp.';
+            formFeedback.textContent = 'Por favor completa tu nombre, tu empresa, tu correo y tu teléfono o WhatsApp.';
+            return;
+          }
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+            formFeedback.className = 'form-feedback is-error';
+            formFeedback.textContent = 'Revisa tu correo electrónico: parece que le falta algo (ej. nombre@empresa.com).';
             return;
           }
 
@@ -401,6 +407,7 @@
               body: JSON.stringify({
                 nombre: name,
                 empresa: company,
+                correo: email,
                 telefono: phone,
                 obras: works,
                 pagina: window.location.href,
@@ -412,7 +419,7 @@
           // Arma el mensaje y abre WhatsApp
           const mensaje =
             'Hola, soy ' + name + ' de ' + company + '. Quiero ver una demo de Groma Build. ' +
-            'Manejamos ' + works + ' obras a la vez. Mi teléfono: ' + phone + '.';
+            'Manejamos ' + works + ' obras a la vez. Mi teléfono: ' + phone + '. Mi correo: ' + email + '.';
           const url = 'https://wa.me/18097294930?text=' + encodeURIComponent(mensaje);
           try { window.open(url, '_blank', 'noopener'); } catch (err) { /* sin ventana nueva: queda el enlace */ }
 
