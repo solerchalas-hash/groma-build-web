@@ -71,8 +71,11 @@ module.exports = async (req, res) => {
   let b = req.body || {}
   if (typeof b === 'string') { try { b = JSON.parse(b) } catch { b = {} } }
 
-  // Trampa para robots: el campo "sitio_web" está oculto; una persona nunca lo llena
-  if (b.sitio_web) return res.status(200).json({ ok: true })
+  // Trampa para robots: el campo oculto nunca lo llena una persona
+  if (b.trampa || b.sitio_web) {
+    console.warn('Solicitud descartada: el campo trampa llegó lleno')
+    return res.status(200).json({ ok: true })
+  }
 
   const datos = {
     nombre: limpiar(b.nombre, 80),
@@ -84,6 +87,7 @@ module.exports = async (req, res) => {
     fecha: new Intl.DateTimeFormat('es-DO', { timeZone: 'America/Santo_Domingo', dateStyle: 'full', timeStyle: 'short' }).format(new Date()),
   }
   if (!datos.nombre || !correoValido(datos.correo) || datos.telefono.replace(/\D/g, '').length < 7) {
+    console.warn('Solicitud incompleta', { nombre: !!datos.nombre, correo: datos.correo, telefono: datos.telefono })
     return res.status(400).json({ ok: false, error: 'Faltan el nombre, el correo o el teléfono' })
   }
 
@@ -114,6 +118,7 @@ module.exports = async (req, res) => {
       console.error('Resend rechazó el envío', r.status, await r.text())
       return res.status(502).json({ ok: false })
     }
+    console.log('Solicitud de demo enviada a', PARA, '·', datos.empresa || datos.nombre)
     return res.status(200).json({ ok: true })
   } catch (e) {
     console.error('Error al enviar', e)

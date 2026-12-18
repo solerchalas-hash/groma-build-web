@@ -3311,10 +3311,11 @@
             <p class="form-sub">Te mostramos la plataforma con una obra de ejemplo y te enviamos la cotización por correo. Al enviar se abre WhatsApp con tu mensaje listo.</p>
 
             <form id="demoQuoteForm" novalidate>
-              <!-- Trampa para robots: oculta para las personas; si llega llena, no se envía el correo -->
+              <!-- Trampa para robots: oculta para las personas; si llega llena, no se envía el correo.
+                   Nombre raro a propósito, para que el autocompletado del navegador no la llene. -->
               <div aria-hidden="true" style="position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden;">
-                <label for="leadWeb">Sitio web</label>
-                <input type="text" id="leadWeb" name="sitio_web" tabindex="-1" autocomplete="off">
+                <label for="hpGroma">Deja este campo vacío</label>
+                <input type="text" id="hpGroma" name="hp_g7" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore>
               </div>
 
               <div class="form-group">
@@ -3356,7 +3357,7 @@
               </div>
 
               <button type="submit" class="btn btn-terracotta" style="width: 100%; margin-top: 6px;">
-                <span>Pedir demo por WhatsApp</span>
+                <span>Solicitar demo</span>
                 <svg class="icon-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <line x1="4" y1="10" x2="16" y2="10"/>
                   <polyline points="11 5 16 10 11 15"/>

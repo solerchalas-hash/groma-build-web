@@ -396,11 +396,12 @@
             return;
           }
 
-          // Aviso por correo a demo@gromabuild.com. No se espera la respuesta:
-          // WhatsApp se abre al instante y, si el correo falla, todo sigue igual.
-          const trampa = document.getElementById('leadWeb');
+          // Aviso por correo a demo@gromabuild.com. WhatsApp se abre al instante, sin esperar
+          // al correo; cuando el servidor confirma, el mensaje de abajo lo dice.
+          const trampa = document.getElementById('hpGroma');
+          let envio = null;
           try {
-            fetch('/api/solicitud-demo', {
+            envio = fetch('/api/solicitud-demo', {
               method: 'POST',
               keepalive: true,
               headers: { 'Content-Type': 'application/json' },
@@ -411,9 +412,9 @@
                 telefono: phone,
                 obras: works,
                 pagina: window.location.href,
-                sitio_web: trampa ? trampa.value : ''
+                trampa: trampa ? trampa.value : ''
               })
-            }).catch(function () { /* sin conexión: queda WhatsApp */ });
+            });
           } catch (err) { /* navegador sin fetch: queda WhatsApp */ }
 
           // Arma el mensaje y abre WhatsApp
@@ -423,15 +424,28 @@
           const url = 'https://wa.me/18097294930?text=' + encodeURIComponent(mensaje);
           try { window.open(url, '_blank', 'noopener'); } catch (err) { /* sin ventana nueva: queda el enlace */ }
 
-          // Mensaje con enlace por si el navegador bloqueó la ventana
+          // Mensaje de confirmación, con enlace por si el navegador bloqueó la ventana
           formFeedback.className = 'form-feedback is-success';
-          formFeedback.textContent = 'Listo, ' + name + '. Te abrimos WhatsApp con tu mensaje listo: solo dale a Enviar. Si no se abrió, ';
+          formFeedback.textContent = 'Listo, ' + name + '. ';
+          const estadoCorreo = document.createElement('span');
+          estadoCorreo.textContent = envio ? 'Enviando tu solicitud… ' : '';
+          formFeedback.appendChild(estadoCorreo);
+          formFeedback.appendChild(document.createTextNode('También te abrimos WhatsApp con tu mensaje listo: solo dale a Enviar. Si no se abrió, '));
           const enlace = document.createElement('a');
           enlace.href = url; enlace.target = '_blank'; enlace.rel = 'noopener';
           enlace.textContent = 'toca aquí';
           enlace.style.textDecoration = 'underline';
           formFeedback.appendChild(enlace);
           formFeedback.appendChild(document.createTextNode('.'));
+          if (envio) {
+            envio.then(function (r) {
+              estadoCorreo.textContent = r.ok
+                ? 'Recibimos tu solicitud: te escribiremos a ' + email + '. '
+                : 'No pudimos registrar tu solicitud por correo; escríbenos por WhatsApp. ';
+            }).catch(function () {
+              estadoCorreo.textContent = 'No pudimos registrar tu solicitud por correo; escríbenos por WhatsApp. ';
+            });
+          }
           demoQuoteForm.reset();
         });
       }
